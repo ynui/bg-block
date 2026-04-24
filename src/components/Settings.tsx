@@ -122,23 +122,6 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
           </div>
         </div>
         <div className="modal__body">
-          <div className="mode-toggle">
-            <button
-              type="button"
-              className={`mode-btn ${!advanced ? 'mode-btn--active' : ''}`}
-              onClick={() => setAdvanced(false)}
-            >
-              Basic
-            </button>
-            <button
-              type="button"
-              className={`mode-btn ${advanced ? 'mode-btn--active' : ''}`}
-              onClick={() => setAdvanced(true)}
-            >
-              Advanced
-            </button>
-          </div>
-
           {!advanced ? (
             <>
               <div className="form-group">
@@ -248,8 +231,8 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                   <div className="input-row">
                     <input
                       type="number"
-                    inputMode="numeric"
-value={p2Delay}
+                      inputMode="numeric"
+                      value={p2Delay}
                       onChange={(e) => setP2Delay(Number(e.target.value))}
                       className="time-input"
                     />
@@ -284,6 +267,22 @@ value={p2Delay}
           </button>
           <button className="btn btn--primary" onClick={handleSave}>
             Save
+          </button>
+        </div>
+        <div className="mode-toggle">
+          <button
+            type="button"
+            className={`mode-btn ${!advanced ? 'mode-btn--active' : ''}`}
+            onClick={() => setAdvanced(false)}
+          >
+            Basic
+          </button>
+          <button
+            type="button"
+            className={`mode-btn ${advanced ? 'mode-btn--active' : ''}`}
+            onClick={() => setAdvanced(true)}
+          >
+            Advanced
           </button>
         </div>
       </div>
