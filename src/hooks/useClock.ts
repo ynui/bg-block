@@ -7,12 +7,21 @@ const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
   theme: 'amber',
+  player1: { totalTimeMinutes: 5, delaySeconds: 12 },
+  player2: { totalTimeMinutes: 5, delaySeconds: 12 },
 };
 
 function loadSettings(): ClockSettings {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (!parsed.player1) {
+        parsed.player1 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds };
+        parsed.player2 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds };
+      }
+      return parsed;
+    }
   } catch {}
   return DEFAULT_SETTINGS;
 }
@@ -23,16 +32,16 @@ function saveSettings(settings: ClockSettings): void {
   } catch {}
 }
 
-const createInitialClock = (settings: ClockSettings): PlayerClock => ({
-  timeRemaining: settings.totalTimeMinutes * 60 * 10,
-  delayRemaining: settings.delaySeconds,
+const createInitialClock = (settings: ClockSettings, player: 1 | 2): PlayerClock => ({
+  timeRemaining: (player === 1 ? settings.player1.totalTimeMinutes : settings.player2.totalTimeMinutes) * 60 * 10,
+  delayRemaining: player === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds,
   isActive: false,
   isInDelay: false,
 });
 
 const createInitialState = (settings: ClockSettings): ClockState => ({
-  player1: createInitialClock(settings),
-  player2: createInitialClock(settings),
+  player1: createInitialClock(settings, 1),
+  player2: createInitialClock(settings, 2),
   activePlayer: 1,
   isPaused: true,
   isRunning: false,
@@ -110,6 +119,7 @@ export function useClock() {
     setState((prev: ClockState) => {
       if (prev.isRunning) return prev;
       const activeKey = prev.activePlayer === 1 ? 'player1' : 'player2';
+      const delayToUse = prev.activePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
       return {
         ...prev,
         isPaused: false,
@@ -117,11 +127,11 @@ export function useClock() {
         [activeKey]: {
           ...prev[activeKey],
           isInDelay: true,
-          delayRemaining: settings.delaySeconds,
+          delayRemaining: delayToUse,
         },
       };
     });
-  }, [settings.delaySeconds]);
+  }, [settings.player1.delaySeconds, settings.player2.delaySeconds]);
 
   const pause = useCallback(() => {
     setState((prev: ClockState) => ({ ...prev, isPaused: true }));
@@ -140,17 +150,18 @@ export function useClock() {
       if (!prev.isRunning || prev.isPaused) return prev;
       const newActivePlayer = prev.activePlayer === 1 ? 2 : 1;
       const newActiveKey = newActivePlayer === 1 ? 'player1' : 'player2';
+      const delayToUse = newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
       return {
         ...prev,
         activePlayer: newActivePlayer,
         [newActiveKey]: {
           ...prev[newActiveKey],
           isInDelay: true,
-          delayRemaining: settings.delaySeconds,
+          delayRemaining: delayToUse,
         },
       };
     });
-  }, [settings.delaySeconds]);
+  }, [settings.player1.delaySeconds, settings.player2.delaySeconds]);
 
   const reset = useCallback(() => {
     tickCount = 0;
