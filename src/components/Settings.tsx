@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { ClockSettings } from '../types';
 
 interface SettingsProps {
@@ -19,6 +19,26 @@ const MAX_DELAY = 30;
 export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [totalMinutes, setTotalMinutes] = useState(settings.totalTimeMinutes);
   const [delaySeconds, setDelaySeconds] = useState(settings.delaySeconds);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      const handleKey = (e: KeyboardEvent) => {
+        if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        }
+      };
+      window.addEventListener('keydown', handleKey);
+      return () => window.removeEventListener('keydown', handleKey);
+    }
+  }, [isOpen, toggleFullscreen]);
 
   if (!isOpen) return null;
 
@@ -46,37 +66,67 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal__header">
           <h2>Settings</h2>
-          <button className="modal__close" onClick={onClose}>
-            ×
-          </button>
+          <div className="modal__actions">
+            <button className="modal__fullscreen" onClick={toggleFullscreen} title="Fullscreen (F)">
+              ⛶
+            </button>
+            <button className="modal__close" onClick={onClose}>
+              ×
+            </button>
+          </div>
         </div>
         <div className="modal__body">
           <div className="form-group">
             <label>Total Time</label>
-            <input
-              type="text"
-              value={formatTotalTime(totalMinutes)}
-              onChange={(e) => {
-                const parts = e.target.value.split(':');
-                if (parts.length === 2) {
-                  const m = parseInt(parts[0], 10) || 0;
-                  const s = parseInt(parts[1], 10) || 0;
-                  setTotalMinutes(m + s / 60);
-                }
-              }}
-              className="time-input"
-            />
+            <div className="input-row">
+              <input
+                type="range"
+                min="1"
+                max="30"
+                step="1"
+                value={Math.floor(totalMinutes)}
+                onChange={(e) => setTotalMinutes(Number(e.target.value))}
+                className="input-range"
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={formatTotalTime(totalMinutes)}
+                onChange={(e) => {
+                  const parts = e.target.value.split(':');
+                  if (parts.length === 2) {
+                    const m = parseInt(parts[0], 10) || 0;
+                    const s = parseInt(parts[1], 10) || 0;
+                    setTotalMinutes(m + s / 60);
+                  }
+                }}
+                className="time-input"
+              />
+            </div>
           </div>
           <div className="form-group">
             <label>Delay (seconds)</label>
-            <input
-              type="number"
-              min={MIN_DELAY}
-              max={MAX_DELAY}
-              value={delaySeconds}
-              onChange={(e) => setDelaySeconds(Number(e.target.value))}
-              className="time-input"
-            />
+            <div className="input-row">
+              <input
+                type="range"
+                min={MIN_DELAY}
+                max={MAX_DELAY}
+                step="1"
+                value={delaySeconds}
+                onChange={(e) => setDelaySeconds(Number(e.target.value))}
+                className="input-range"
+              />
+              <input
+                type="number"
+                inputMode="numeric"
+                min={MIN_DELAY}
+                max={MAX_DELAY}
+                value={delaySeconds}
+                onChange={(e) => setDelaySeconds(Number(e.target.value))}
+                className="time-input"
+              />
+            </div>
           </div>
         </div>
         <div className="modal__footer">
