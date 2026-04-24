@@ -36,6 +36,7 @@ const createInitialState = (settings: ClockSettings): ClockState => ({
   activePlayer: 1,
   isPaused: true,
   isRunning: false,
+  winner: null,
 });
 
 let tickCount = 0;
@@ -71,7 +72,18 @@ export function useClock() {
       }
 
       if (newTimeRemaining === 0) {
-        return prev;
+        const winner = prev.activePlayer === 1 ? 2 : 1;
+        return {
+          ...prev,
+          [activeKey]: {
+            ...activeClock,
+            timeRemaining: 0,
+            delayRemaining: 0,
+            isInDelay: false,
+          },
+          isPaused: true,
+          winner,
+        };
       }
 
       return {

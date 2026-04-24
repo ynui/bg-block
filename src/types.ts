@@ -17,4 +17,5 @@ export interface ClockState {
   activePlayer: 1 | 2;
   isPaused: boolean;
   isRunning: boolean;
+  winner: 1 | 2 | null;
 }

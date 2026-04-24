@@ -36,12 +36,16 @@ export default function App() {
           playerNumber={1}
           isActive={state.activePlayer === 1}
           formatTime={formatTime}
+          isWinner={state.winner === 1}
+          isGameOver={state.winner !== null}
         />
         <Clock
           player={state.player2}
           playerNumber={2}
           isActive={state.activePlayer === 2}
           formatTime={formatTime}
+          isWinner={state.winner === 2}
+          isGameOver={state.winner !== null}
         />
       </div>
 
