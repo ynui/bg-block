@@ -1,0 +1,89 @@
+import { useState, useCallback } from 'react';
+import { Clock } from './components/Clock';
+import { Settings } from './components/Settings';
+import { useClock } from './hooks/useClock';
+
+export default function App() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const clock = useClock();
+  const { state, settings, start, toggle, switchPlayer, reset, updateSettings, formatTime } = clock;
+
+  const handleTap = useCallback(() => {
+    if (state.isRunning && !state.isPaused) {
+      switchPlayer();
+    }
+  }, [state.isRunning, state.isPaused, switchPlayer]);
+
+  const showControlsWhenPaused = state.isPaused && state.isRunning;
+  const isTappable = state.isRunning && !state.isPaused;
+
+  return (
+    <div className="app">
+      <div
+        className={`players ${isTappable ? 'players--tappable' : ''}`}
+        onClick={handleTap}
+      >
+        <Clock
+          player={state.player1}
+          playerNumber={1}
+          isActive={state.activePlayer === 1}
+          formatTime={formatTime}
+        />
+        <Clock
+          player={state.player2}
+          playerNumber={2}
+          isActive={state.activePlayer === 2}
+          formatTime={formatTime}
+        />
+      </div>
+
+      <div className="controls">
+        {!state.isRunning ? (
+          <>
+            <button
+              className="controls__btn"
+              onClick={() => setSettingsOpen(true)}
+            >
+              SETTINGS
+            </button>
+            <button className="controls__btn controls__btn--primary" onClick={start}>
+              START
+            </button>
+          </>
+        ) : (
+          <>
+            {showControlsWhenPaused && (
+              <button
+                className="controls__btn controls__btn--danger"
+                onClick={reset}
+              >
+                RESET
+              </button>
+            )}
+            <button
+              className="controls__btn"
+              onClick={toggle}
+            >
+              {state.isPaused ? 'RESUME' : 'PAUSE'}
+            </button>
+            {showControlsWhenPaused && (
+              <button
+                className="controls__btn"
+                onClick={() => setSettingsOpen(true)}
+              >
+                SETTINGS
+              </button>
+            )}
+          </>
+        )}
+      </div>
+
+      <Settings
+        isOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onSave={updateSettings}
+      />
+    </div>
+  );
+}
