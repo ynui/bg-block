@@ -17,6 +17,14 @@ export default function App() {
   const showControlsWhenPaused = state.isPaused && state.isRunning;
   const isTappable = state.isRunning && !state.isPaused;
 
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  }, []);
+
   return (
     <div className="app">
       <div
@@ -57,7 +65,15 @@ export default function App() {
                 className="controls__btn controls__btn--danger"
                 onClick={reset}
               >
-                RESET
+                END
+              </button>
+            )}
+            {showControlsWhenPaused && (
+              <button
+                className="controls__btn"
+                onClick={toggleFullscreen}
+              >
+                ⛶
               </button>
             )}
             <button
@@ -66,14 +82,6 @@ export default function App() {
             >
               {state.isPaused ? 'RESUME' : 'PAUSE'}
             </button>
-            {showControlsWhenPaused && (
-              <button
-                className="controls__btn"
-                onClick={() => setSettingsOpen(true)}
-              >
-                SETTINGS
-              </button>
-            )}
           </>
         )}
       </div>

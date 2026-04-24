@@ -127,7 +127,21 @@ body {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -2px;
-  transition: text-shadow 0.3s ease;
+  transition: text-shadow 0.3s ease, color 0.3s ease;
+}
+
+.player__time--low {
+  color: var(--accent);
+}
+
+.player__time--critical {
+  color: var(--danger);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
 }
 
 .player__delay {

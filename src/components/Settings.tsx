@@ -78,6 +78,7 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
     setTotalMinutes(DEFAULT_SETTINGS.totalTimeMinutes);
     setDelaySeconds(DEFAULT_SETTINGS.delaySeconds);
     setTheme(DEFAULT_SETTINGS.theme);
+    document.documentElement.setAttribute('data-theme', DEFAULT_SETTINGS.theme);
   };
 
   return (
@@ -156,7 +157,10 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                   type="button"
                   className={`theme-btn ${theme === t.value ? 'theme-btn--active' : ''}`}
                   style={{ backgroundColor: t.color }}
-                  onClick={() => setTheme(t.value)}
+                  onClick={() => {
+                    setTheme(t.value);
+                    document.documentElement.setAttribute('data-theme', t.value);
+                  }}
                   title={t.label}
                 />
               ))}
