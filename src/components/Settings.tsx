@@ -11,14 +11,21 @@ interface SettingsProps {
 const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
+  theme: 'amber',
 };
 
 const MIN_DELAY = 0;
 const MAX_DELAY = 30;
+const THEMES: { value: ClockSettings['theme']; label: string; color: string }[] = [
+  { value: 'amber', label: 'Amber', color: '#f59e0b' },
+  { value: 'blue', label: 'Blue', color: '#3b82f6' },
+  { value: 'pink', label: 'Pink', color: '#ec4899' },
+];
 
 export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [totalMinutes, setTotalMinutes] = useState(settings.totalTimeMinutes);
   const [delaySeconds, setDelaySeconds] = useState(settings.delaySeconds);
+  const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -40,6 +47,15 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
     }
   }, [isOpen, toggleFullscreen]);
 
+  useEffect(() => {
+    if (isOpen) {
+      setTotalMinutes(settings.totalTimeMinutes);
+      setDelaySeconds(settings.delaySeconds);
+      setTheme(settings.theme);
+      document.documentElement.setAttribute('data-theme', settings.theme);
+    }
+  }, [isOpen, settings]);
+
   if (!isOpen) return null;
 
   const formatTotalTime = (mins: number): string => {
@@ -52,13 +68,16 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
     onSave({
       totalTimeMinutes: totalMinutes,
       delaySeconds: delaySeconds,
+      theme,
     });
+    document.documentElement.setAttribute('data-theme', theme);
     onClose();
   };
 
   const handleReset = () => {
     setTotalMinutes(DEFAULT_SETTINGS.totalTimeMinutes);
     setDelaySeconds(DEFAULT_SETTINGS.delaySeconds);
+    setTheme(DEFAULT_SETTINGS.theme);
   };
 
   return (
@@ -126,6 +145,21 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                 onChange={(e) => setDelaySeconds(Number(e.target.value))}
                 className="time-input"
               />
+            </div>
+          </div>
+          <div className="form-group">
+            <label>Theme</label>
+            <div className="theme-row">
+              {THEMES.map((t) => (
+                <button
+                  key={t.value}
+                  type="button"
+                  className={`theme-btn ${theme === t.value ? 'theme-btn--active' : ''}`}
+                  style={{ backgroundColor: t.color }}
+                  onClick={() => setTheme(t.value)}
+                  title={t.label}
+                />
+              ))}
             </div>
           </div>
         </div>

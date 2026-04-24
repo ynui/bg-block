@@ -1,6 +1,7 @@
 export interface ClockSettings {
   totalTimeMinutes: number;
   delaySeconds: number;
+  theme: 'amber' | 'blue' | 'pink';
 }
 
 export interface PlayerClock {

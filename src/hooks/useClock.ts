@@ -6,6 +6,7 @@ const STORAGE_KEY = 'bkclock-settings';
 const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
+  theme: 'amber',
 };
 
 function loadSettings(): ClockSettings {

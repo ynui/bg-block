@@ -12,6 +12,21 @@
   --font-mono: 'SF Mono', 'Menlo', 'Monaco', monospace;
 }
 
+[data-theme="amber"] {
+  --accent: #f59e0b;
+  --accent-dim: #78350f;
+}
+
+[data-theme="blue"] {
+  --accent: #3b82f6;
+  --accent-dim: #1e3a8a;
+}
+
+[data-theme="pink"] {
+  --accent: #ec4899;
+  --accent-dim: #831843;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -315,6 +330,29 @@ body {
 .time-input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.theme-row {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.theme-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.theme-btn:hover {
+  transform: scale(1.1);
+}
+
+.theme-btn--active {
+  border-color: var(--text);
 }
 
 .modal__footer {
