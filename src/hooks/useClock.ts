@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import type { ClockSettings, ClockState, PlayerClock } from '../types';
+import type { ClockSettings, ClockState, PlayerClock, GameStats } from '../types';
 
 const STORAGE_KEY = 'bkclock-settings';
 
@@ -22,14 +22,14 @@ function loadSettings(): ClockSettings {
       }
       return parsed;
     }
-  } catch {}
+  } catch { /* ignore parse errors */ }
   return DEFAULT_SETTINGS;
 }
 
 function saveSettings(settings: ClockSettings): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch {}
+  } catch { /* ignore storage errors */ }
 }
 
 const createInitialClock = (settings: ClockSettings, player: 1 | 2): PlayerClock => ({
@@ -48,12 +48,22 @@ const createInitialState = (settings: ClockSettings): ClockState => ({
   winner: null,
 });
 
+const createInitialStats = (): GameStats => ({
+  totalGameTimeTenths: 0,
+  player1: { totalPlayTimeTenths: 0, turnCount: 0, longestTurnTenths: 0, totalTurnTenths: 0 },
+  player2: { totalPlayTimeTenths: 0, turnCount: 0, longestTurnTenths: 0, totalTurnTenths: 0 },
+});
+
 let tickCount = 0;
 
 export function useClock() {
   const [settings, setSettings] = useState<ClockSettings>(() => loadSettings());
   const [state, setState] = useState<ClockState>(() => createInitialState(loadSettings()));
+  const [stats, setStats] = useState<GameStats>(createInitialStats);
+  const [statsOpen, setStatsOpen] = useState(false);
   const intervalRef = useRef<number | null>(null);
+  const currentTurnTicksRef = useRef(0);
+  const activePlayerRef = useRef<1 | 2>(1);
 
   const tick = useCallback(() => {
     tickCount++;
@@ -65,23 +75,52 @@ export function useClock() {
 
       if (prev.isPaused || !prev.isRunning) return prev;
 
-      let newTimeRemaining = activeClock.timeRemaining;
-      let newDelayRemaining = activeClock.delayRemaining;
-      let newIsInDelay = activeClock.isInDelay;
+      let newTimeRemaining: number;
+      let updatedDelayRemaining: number | undefined;
+      let updatedIsInDelay: boolean | undefined;
 
       if (activeClock.isInDelay) {
         if (shouldDecrementDelay) {
-          newDelayRemaining = Math.max(0, activeClock.delayRemaining - 1);
-          if (newDelayRemaining === 0) {
-            newIsInDelay = false;
+          newTimeRemaining = activeClock.timeRemaining;
+          updatedDelayRemaining = Math.max(0, activeClock.delayRemaining - 1);
+          if (updatedDelayRemaining === 0) {
+            updatedIsInDelay = false;
           }
+        } else {
+          newTimeRemaining = activeClock.timeRemaining;
         }
       } else {
         newTimeRemaining = Math.max(0, activeClock.timeRemaining - 1);
+        updatedDelayRemaining = activeClock.delayRemaining;
+        updatedIsInDelay = false;
       }
 
       if (newTimeRemaining === 0) {
         const winner = prev.activePlayer === 1 ? 2 : 1;
+        const turnDuration = currentTurnTicksRef.current;
+
+        if (turnDuration > 0) {
+          const finishTurn = (currentStats: GameStats) => {
+            const playerStats = currentStats[activeKey];
+            const newTurnCount = playerStats.turnCount + 1;
+            const newTotalTurns = playerStats.totalTurnTenths + turnDuration;
+            const newLongest = turnDuration > playerStats.longestTurnTenths ? turnDuration : playerStats.longestTurnTenths;
+            return {
+              ...currentStats,
+              totalGameTimeTenths: currentStats.totalGameTimeTenths + 1,
+              [activeKey]: {
+                ...playerStats,
+                turnCount: newTurnCount,
+                totalTurnTenths: newTotalTurns,
+                longestTurnTenths: newLongest,
+                totalPlayTimeTenths: playerStats.totalPlayTimeTenths + 1,
+              },
+            };
+          };
+          setStats(finishTurn);
+        }
+
+        activePlayerRef.current = winner;
         return {
           ...prev,
           [activeKey]: {
@@ -95,13 +134,27 @@ export function useClock() {
         };
       }
 
+const updateStatsIncrement = (currentStats: GameStats) => {
+        const playerKey = prev.activePlayer === 1 ? 'player1' : 'player2';
+        return {
+          ...currentStats,
+          totalGameTimeTenths: currentStats.totalGameTimeTenths + 1,
+          [playerKey]: {
+            ...currentStats[playerKey],
+            totalPlayTimeTenths: currentStats[playerKey].totalPlayTimeTenths + 1,
+          },
+        };
+      };
+      currentTurnTicksRef.current += 1;
+      setStats(updateStatsIncrement);
+
       return {
         ...prev,
         [activeKey]: {
           ...activeClock,
           timeRemaining: newTimeRemaining,
-          delayRemaining: activeClock.isInDelay ? newDelayRemaining : activeClock.delayRemaining,
-          isInDelay: newIsInDelay,
+          delayRemaining: updatedDelayRemaining ?? activeClock.delayRemaining,
+          isInDelay: updatedIsInDelay ?? activeClock.isInDelay,
         },
       };
     });
@@ -148,9 +201,37 @@ export function useClock() {
     tickCount = 0;
     setState((prev: ClockState) => {
       if (!prev.isRunning || prev.isPaused) return prev;
+      const currentPlayer = prev.activePlayer;
       const newActivePlayer = prev.activePlayer === 1 ? 2 : 1;
       const newActiveKey = newActivePlayer === 1 ? 'player1' : 'player2';
       const delayToUse = newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
+      const turnDuration = currentTurnTicksRef.current;
+
+      if (turnDuration > 0) {
+        setStats((currentStats: GameStats) => {
+          const playerKey = currentPlayer === 1 ? 'player1' : 'player2';
+          const playerStats = currentStats[playerKey];
+          const newTurnCount = playerStats.turnCount + 1;
+          const newTotalTurns = playerStats.totalTurnTenths + turnDuration;
+          const newLongest = turnDuration > playerStats.longestTurnTenths ? turnDuration : playerStats.longestTurnTenths;
+
+          currentTurnTicksRef.current = 0;
+
+          return {
+            ...currentStats,
+            [playerKey]: {
+              ...playerStats,
+              turnCount: newTurnCount,
+              totalTurnTenths: newTotalTurns,
+              longestTurnTenths: newLongest,
+            },
+          };
+        });
+      } else {
+        currentTurnTicksRef.current = 0;
+      }
+
+      activePlayerRef.current = newActivePlayer;
       return {
         ...prev,
         activePlayer: newActivePlayer,
@@ -165,15 +246,24 @@ export function useClock() {
 
   const reset = useCallback(() => {
     tickCount = 0;
+    currentTurnTicksRef.current = 0;
     setState(createInitialState(settings));
+    setStats(createInitialStats());
   }, [settings]);
 
   const updateSettings = useCallback((newSettings: ClockSettings) => {
     saveSettings(newSettings);
     setSettings(newSettings);
-    setState((_prev: ClockState) => ({
-      ...createInitialState(newSettings),
-    }));
+    setState(createInitialState(newSettings));
+    setStats(createInitialStats());
+  }, []);
+
+  const showStats = useCallback(() => {
+    setStatsOpen(true);
+  }, []);
+
+  const hideStats = useCallback(() => {
+    setStatsOpen(false);
   }, []);
 
   const formatTime = (tenths: number): string => {
@@ -189,6 +279,8 @@ export function useClock() {
   return {
     state,
     settings,
+    stats,
+    statsOpen,
     start,
     pause,
     toggle,
@@ -196,5 +288,7 @@ export function useClock() {
     reset,
     updateSettings,
     formatTime,
+    showStats,
+    hideStats,
   };
 }

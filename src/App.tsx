@@ -1,12 +1,13 @@
 import { useState, useCallback } from 'react';
 import { Clock } from './components/Clock';
 import { Settings } from './components/Settings';
+import { Stats } from './components/Stats';
 import { useClock } from './hooks/useClock';
 
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const clock = useClock();
-  const { state, settings, start, toggle, switchPlayer, reset, updateSettings, formatTime } = clock;
+  const { state, settings, stats, statsOpen, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats } = clock;
 
   const handleTap = useCallback(() => {
     if (state.isRunning && !state.isPaused) {
@@ -80,6 +81,14 @@ export default function App() {
                 ⛶
               </button>
             )}
+            {showControlsWhenPaused && (
+              <button
+                className="controls__btn"
+                onClick={showStats}
+              >
+                STATS
+              </button>
+            )}
             <button
               className="controls__btn"
               onClick={toggle}
@@ -95,6 +104,13 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         settings={settings}
         onSave={updateSettings}
+      />
+
+      <Stats
+        isOpen={statsOpen}
+        onClose={hideStats}
+        stats={stats}
+        formatTime={formatTime}
       />
     </div>
   );

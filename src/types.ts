@@ -21,3 +21,16 @@ export interface ClockState {
   isRunning: boolean;
   winner: 1 | 2 | null;
 }
+
+export interface PlayerStats {
+  totalPlayTimeTenths: number;
+  turnCount: number;
+  longestTurnTenths: number;
+  totalTurnTenths: number;
+}
+
+export interface GameStats {
+  totalGameTimeTenths: number;
+  player1: PlayerStats;
+  player2: PlayerStats;
+}

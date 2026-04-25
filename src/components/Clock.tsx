@@ -18,7 +18,7 @@ export function Clock({ player, playerNumber, isActive, formatTime, isWinner, is
   return (
     <div className={`player ${isActive ? 'player--active' : 'player--inactive'} ${isWinner ? 'player--winner' : ''}`}>
       <div className="player__name">
-        {isGameOver && isWinner ? 'WINS!' : isGameOver && !isWinner ? 'TIME\'S UP' : `Player ${playerNumber}`}
+        {isGameOver && isWinner ? 'WINNER!' : isGameOver && !isWinner ? 'TIME\'S UP' : `Player ${playerNumber}`}
       </div>
       <div className={`player__time ${isCritical ? 'player__time--critical' : isLow ? 'player__time--low' : ''}`}>
         {isGameOver ? (isWinner ? formatTime(player.timeRemaining) : '0.0') : formatTime(player.timeRemaining)}
