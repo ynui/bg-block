@@ -145,7 +145,7 @@ body {
 
 .player__progress-container {
   width: 100%;
-  max-width: 240px;
+  max-width: 280px;
   height: 6px;
   margin-top: 24px;
   display: flex;
@@ -156,11 +156,13 @@ body {
 .player__progress-bar {
   width: 100%;
   height: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.4);
   border-radius: 100px;
   overflow: hidden;
   position: relative;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 
+    inset 0 1px 3px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 .player__progress-fill {
@@ -168,12 +170,24 @@ body {
   background: var(--accent);
   border-radius: 100px;
   transition: width 0.1s linear;
-  box-shadow: 0 0 10px var(--accent-dim);
+  box-shadow: 0 0 15px var(--accent-dim);
+  position: relative;
+}
+
+.player__progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 100px 100px 0 0;
 }
 
 .player__progress-bar--delay .player__progress-fill {
   background: var(--delay-accent);
-  box-shadow: 0 0 10px var(--delay-accent);
+  box-shadow: 0 0 15px var(--delay-accent);
 }
 
 .player__time {
