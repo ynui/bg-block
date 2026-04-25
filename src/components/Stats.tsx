@@ -16,6 +16,8 @@ export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
     return formatTime(Math.round(avg));
   };
 
+  const totalGameTime = stats.player1.totalPlayTimeTenths + stats.player2.totalPlayTimeTenths;
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -33,7 +35,7 @@ export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
             <div className="stats-grid">
               <div className="stat-item">
                 <span className="stat-label">Total Game Time</span>
-                <span className="stat-value">{formatTime(stats.totalGameTimeTenths)}</span>
+                <span className="stat-value">{formatTime(totalGameTime)}</span>
               </div>
             </div>
           </div>

@@ -64,6 +64,7 @@ export function useClock() {
   const intervalRef = useRef<number | null>(null);
   const currentTurnTicksRef = useRef(0);
   const activePlayerRef = useRef<1 | 2>(1);
+  const turnEndRecordedRef = useRef(false);
 
   const tick = useCallback(() => {
     tickCount++;
@@ -99,21 +100,17 @@ export function useClock() {
         const winner = prev.activePlayer === 1 ? 2 : 1;
         const turnDuration = currentTurnTicksRef.current;
 
-        if (turnDuration > 0) {
+        if (turnDuration > 0 && !turnEndRecordedRef.current) {
+          turnEndRecordedRef.current = true;
           const finishTurn = (currentStats: GameStats) => {
             const playerStats = currentStats[activeKey];
-            const newTurnCount = playerStats.turnCount + 1;
-            const newTotalTurns = playerStats.totalTurnTenths + turnDuration;
-            const newLongest = turnDuration > playerStats.longestTurnTenths ? turnDuration : playerStats.longestTurnTenths;
             return {
               ...currentStats,
-              totalGameTimeTenths: currentStats.totalGameTimeTenths + 1,
               [activeKey]: {
                 ...playerStats,
-                turnCount: newTurnCount,
-                totalTurnTenths: newTotalTurns,
-                longestTurnTenths: newLongest,
-                totalPlayTimeTenths: playerStats.totalPlayTimeTenths + 1,
+                turnCount: playerStats.turnCount + 1,
+                totalTurnTenths: playerStats.totalTurnTenths + turnDuration,
+                longestTurnTenths: Math.max(playerStats.longestTurnTenths, turnDuration),
               },
             };
           };
@@ -138,7 +135,6 @@ const updateStatsIncrement = (currentStats: GameStats) => {
         const playerKey = prev.activePlayer === 1 ? 'player1' : 'player2';
         return {
           ...currentStats,
-          totalGameTimeTenths: currentStats.totalGameTimeTenths + 1,
           [playerKey]: {
             ...currentStats[playerKey],
             totalPlayTimeTenths: currentStats[playerKey].totalPlayTimeTenths + 1,
@@ -207,8 +203,9 @@ const updateStatsIncrement = (currentStats: GameStats) => {
       const delayToUse = newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
       const turnDuration = currentTurnTicksRef.current;
 
-      if (turnDuration > 0) {
+if (turnDuration > 0 && !turnEndRecordedRef.current) {
         const playerKey = currentPlayer === 1 ? 'player1' : 'player2';
+        turnEndRecordedRef.current = true;
         setStats((currentStats: GameStats) => {
           const playerStats = currentStats[playerKey];
           return {
@@ -225,6 +222,7 @@ const updateStatsIncrement = (currentStats: GameStats) => {
 
       currentTurnTicksRef.current = 0;
       activePlayerRef.current = newActivePlayer;
+      turnEndRecordedRef.current = false;
 
       return {
         ...prev,
@@ -241,6 +239,7 @@ const updateStatsIncrement = (currentStats: GameStats) => {
   const reset = useCallback(() => {
     tickCount = 0;
     currentTurnTicksRef.current = 0;
+    turnEndRecordedRef.current = false;
     setState(createInitialState(settings));
     setStats(createInitialStats());
   }, [settings]);
