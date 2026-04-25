@@ -10,6 +10,8 @@ interface ClockProps {
   showProgressBar: boolean;
   isWinner?: boolean;
   isGameOver?: boolean;
+  isPaused?: boolean;
+  onClick?: () => void;
 }
 
 export function Clock({ 
@@ -21,7 +23,9 @@ export function Clock({
   totalDelayTenths,
   showProgressBar,
   isWinner, 
-  isGameOver 
+  isGameOver,
+  isPaused,
+  onClick
 }: ClockProps) {
   const showDelay = isActive && player.isInDelay && player.delayRemaining > 0;
   const totalSecs = Math.floor(player.timeRemaining / 10);
@@ -32,7 +36,10 @@ export function Clock({
   const timeProgress = totalTimeTenths > 0 ? (player.timeRemaining / totalTimeTenths) * 100 : 0;
 
   return (
-    <div className={`player ${isActive ? 'player--active' : 'player--inactive'} ${isWinner ? 'player--winner' : ''}`}>
+    <div 
+      className={`player ${isActive ? 'player--active' : 'player--inactive'} ${isWinner ? 'player--winner' : ''} ${isPaused && onClick ? 'player--clickable' : ''}`}
+      onClick={isPaused && onClick ? onClick : undefined}
+    >
       <div className="player__name">
         {isGameOver && isWinner ? 'WINNER!' : isGameOver && !isWinner ? 'TIME\'S UP' : playerName}
       </div>

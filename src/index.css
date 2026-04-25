@@ -132,6 +132,15 @@ body {
   opacity: 0.5;
 }
 
+.player--clickable {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.player--clickable:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
 /* ----- TIMER DISPLAY ----- */
 
 .player__name {
@@ -509,6 +518,19 @@ body {
   gap: 12px;
 }
 
+.time-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.time-input-row span {
+  font-size: 24px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
 .input-range {
   width: 100%;
   height: 8px;
@@ -550,6 +572,13 @@ body {
 .time-input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.time-preview {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  text-align: center;
 }
 
 .name-input {

@@ -2,12 +2,13 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { Clock } from './components/Clock';
 import { Settings } from './components/Settings';
 import { Stats } from './components/Stats';
+import { TimeEditModal } from './components/TimeEditModal';
 import { useClock } from './hooks/useClock';
 
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const clock = useClock();
-  const { state, settings, stats, statsOpen, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats } = clock;
+  const { state, settings, stats, statsOpen, timeEditModal, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats, openTimeEditModal, closeTimeEditModal, updatePlayerTime } = clock;
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
 
   useEffect(() => {
@@ -85,6 +86,8 @@ export default function App() {
           showProgressBar={settings.player1.showProgressBar}
           isWinner={state.winner === 1}
           isGameOver={state.winner !== null}
+          isPaused={state.isPaused}
+          onClick={state.isPaused ? () => openTimeEditModal(1) : undefined}
         />
         <Clock
           player={state.player2}
@@ -96,6 +99,8 @@ export default function App() {
           showProgressBar={settings.player2.showProgressBar}
           isWinner={state.winner === 2}
           isGameOver={state.winner !== null}
+          isPaused={state.isPaused}
+          onClick={state.isPaused ? () => openTimeEditModal(2) : undefined}
         />
       </div>
 
@@ -161,6 +166,15 @@ export default function App() {
         stats={stats}
         settings={settings}
         formatTime={formatTime}
+      />
+
+      <TimeEditModal
+        isOpen={timeEditModal.isOpen}
+        player={timeEditModal.player}
+        currentTimeTenths={timeEditModal.player === 1 ? state.player1.timeRemaining : timeEditModal.player === 2 ? state.player2.timeRemaining : 0}
+        onClose={closeTimeEditModal}
+        onSave={updatePlayerTime}
+        playerName={timeEditModal.player === 1 ? settings.player1.name : timeEditModal.player === 2 ? settings.player2.name : ''}
       />
     </div>
   );

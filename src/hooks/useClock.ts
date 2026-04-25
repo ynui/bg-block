@@ -68,6 +68,7 @@ export function useClock() {
   const [state, setState] = useState<ClockState>(() => createInitialState(loadSettings()));
   const [stats, setStats] = useState<GameStats>(createInitialStats);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [timeEditModal, setTimeEditModal] = useState<{ isOpen: boolean; player: 1 | 2 | null }>({ isOpen: false, player: null });
   const intervalRef = useRef<number | null>(null);
   const currentTurnTicksRef = useRef(0);
   const activePlayerRef = useRef<1 | 2>(1);
@@ -256,6 +257,27 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
     setStatsOpen(false);
   }, []);
 
+  const openTimeEditModal = useCallback((player: 1 | 2) => {
+    setTimeEditModal({ isOpen: true, player });
+  }, []);
+
+  const closeTimeEditModal = useCallback(() => {
+    setTimeEditModal({ isOpen: false, player: null });
+  }, []);
+
+  const updatePlayerTime = useCallback((player: 1 | 2, newTimeMinutes: number) => {
+    setState((prev: ClockState) => {
+      const playerKey = player === 1 ? 'player1' : 'player2';
+      return {
+        ...prev,
+        [playerKey]: {
+          ...prev[playerKey],
+          timeRemaining: newTimeMinutes * 60 * 10, // Convert minutes to tenths of seconds
+        },
+      };
+    });
+  }, []);
+
   const formatTime = (tenths: number): string => {
     const secs = tenths / 10;
     if (secs < 60) {
@@ -271,6 +293,7 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
     settings,
     stats,
     statsOpen,
+    timeEditModal,
     start,
     pause,
     toggle,
@@ -280,5 +303,8 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
     formatTime,
     showStats,
     hideStats,
+    openTimeEditModal,
+    closeTimeEditModal,
+    updatePlayerTime,
   };
 }
