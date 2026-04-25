@@ -366,14 +366,22 @@ body {
 }
 
 .modal__close,
-.modal__fullscreen {
+.modal__fullscreen,
+.modal__adv {
   background: none;
   border: none;
-  font-size: 24px;
+  font-size: 20px;
   color: var(--text-dim);
   cursor: pointer;
   line-height: 1;
   padding: 4px;
+  transition: color 0.2s;
+}
+
+.modal__adv:hover,
+.modal__fullscreen:hover,
+.modal__close:hover {
+  color: var(--text);
 }
 
 .modal__fullscreen:hover {

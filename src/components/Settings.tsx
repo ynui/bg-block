@@ -32,7 +32,7 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [p1Delay, setP1Delay] = useState(settings.player1.delaySeconds);
   const [p2Time, setP2Time] = useState(settings.player2.totalTimeMinutes);
   const [p2Delay, setP2Delay] = useState(settings.player2.delaySeconds);
-  const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
+const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -42,18 +42,7 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
     }
   }, []);
 
-  useEffect(() => {
-    if (isOpen) {
-      const handleKey = (e: KeyboardEvent) => {
-        if (e.key === 'f' || e.key === 'F') {
-          toggleFullscreen();
-        }
-      };
-      window.addEventListener('keydown', handleKey);
-      return () => window.removeEventListener('keydown', handleKey);
-    }
-  }, [isOpen, toggleFullscreen]);
-
+  // Reset form state each time modal opens
   useEffect(() => {
     if (isOpen) {
       setTotalMinutes(settings.player1.totalTimeMinutes);
@@ -113,6 +102,9 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
         <div className="modal__header">
           <h2>Settings</h2>
           <div className="modal__actions">
+            <button className="modal__adv" onClick={() => setAdvanced(!advanced)} title="Advanced">
+              ⚙
+            </button>
             <button className="modal__fullscreen" onClick={toggleFullscreen} title="Fullscreen (F)">
               ⛶
             </button>
@@ -267,22 +259,6 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
           </button>
           <button className="btn btn--primary" onClick={handleSave}>
             Save
-          </button>
-        </div>
-        <div className="mode-toggle">
-          <button
-            type="button"
-            className={`mode-btn ${!advanced ? 'mode-btn--active' : ''}`}
-            onClick={() => setAdvanced(false)}
-          >
-            Basic
-          </button>
-          <button
-            type="button"
-            className={`mode-btn ${advanced ? 'mode-btn--active' : ''}`}
-            onClick={() => setAdvanced(true)}
-          >
-            Advanced
           </button>
         </div>
       </div>

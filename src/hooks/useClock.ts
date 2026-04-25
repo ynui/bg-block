@@ -208,30 +208,24 @@ const updateStatsIncrement = (currentStats: GameStats) => {
       const turnDuration = currentTurnTicksRef.current;
 
       if (turnDuration > 0) {
+        const playerKey = currentPlayer === 1 ? 'player1' : 'player2';
         setStats((currentStats: GameStats) => {
-          const playerKey = currentPlayer === 1 ? 'player1' : 'player2';
           const playerStats = currentStats[playerKey];
-          const newTurnCount = playerStats.turnCount + 1;
-          const newTotalTurns = playerStats.totalTurnTenths + turnDuration;
-          const newLongest = turnDuration > playerStats.longestTurnTenths ? turnDuration : playerStats.longestTurnTenths;
-
-          currentTurnTicksRef.current = 0;
-
           return {
             ...currentStats,
             [playerKey]: {
               ...playerStats,
-              turnCount: newTurnCount,
-              totalTurnTenths: newTotalTurns,
-              longestTurnTenths: newLongest,
+              turnCount: playerStats.turnCount + 1,
+              totalTurnTenths: playerStats.totalTurnTenths + turnDuration,
+              longestTurnTenths: Math.max(playerStats.longestTurnTenths, turnDuration),
             },
           };
         });
-      } else {
-        currentTurnTicksRef.current = 0;
       }
 
+      currentTurnTicksRef.current = 0;
       activePlayerRef.current = newActivePlayer;
+
       return {
         ...prev,
         activePlayer: newActivePlayer,
