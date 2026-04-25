@@ -31,13 +31,9 @@ export function TimeEditModal({ isOpen, player, currentTimeTenths, onClose, onSa
     onClose();
   };
 
-  const formatTime = (mins: number, secs: number): string => {
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div className="modal modal--compact" onClick={(e) => e.stopPropagation()}>
         <div className="modal__header">
           <h2>Edit Time - {playerName}</h2>
           <button className="modal__close" onClick={onClose}>
@@ -55,7 +51,7 @@ export function TimeEditModal({ isOpen, player, currentTimeTenths, onClose, onSa
                 max="99"
                 value={minutes}
                 onChange={(e) => setMinutes(Math.max(0, Number(e.target.value)))}
-                className="time-input"
+                className="time-input time-input--compact"
                 placeholder="Minutes"
               />
               <span>:</span>
@@ -66,12 +62,9 @@ export function TimeEditModal({ isOpen, player, currentTimeTenths, onClose, onSa
                 max="59"
                 value={seconds}
                 onChange={(e) => setSeconds(Math.max(0, Math.min(59, Number(e.target.value))))}
-                className="time-input"
+                className="time-input time-input--compact"
                 placeholder="Seconds"
               />
-            </div>
-            <div className="time-preview">
-              Preview: {formatTime(minutes, seconds)}
             </div>
           </div>
         </div>

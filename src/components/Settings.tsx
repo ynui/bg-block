@@ -33,13 +33,16 @@ const THEMES: { value: ClockSettings['theme']; label: string; color: string }[] 
 
 export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [advanced, setAdvanced] = useState(false);
-  const [totalMinutes, setTotalMinutes] = useState(settings.player1.totalTimeMinutes);
+  const [totalMinutes, setTotalMinutes] = useState(Math.floor(settings.player1.totalTimeMinutes));
+  const [totalSeconds, setTotalSeconds] = useState(Math.round((settings.player1.totalTimeMinutes % 1) * 60));
   const [delaySeconds, setDelaySeconds] = useState(settings.player1.delaySeconds);
   const [showProgress, setShowProgress] = useState(settings.showProgressBar);
-  const [p1Time, setP1Time] = useState(settings.player1.totalTimeMinutes);
+  const [p1Minutes, setP1Minutes] = useState(Math.floor(settings.player1.totalTimeMinutes));
+  const [p1Seconds, setP1Seconds] = useState(Math.round((settings.player1.totalTimeMinutes % 1) * 60));
   const [p1Delay, setP1Delay] = useState(settings.player1.delaySeconds);
   const [p1ShowProgress, setP1ShowProgress] = useState(settings.player1.showProgressBar);
-  const [p2Time, setP2Time] = useState(settings.player2.totalTimeMinutes);
+  const [p2Minutes, setP2Minutes] = useState(Math.floor(settings.player2.totalTimeMinutes));
+  const [p2Seconds, setP2Seconds] = useState(Math.round((settings.player2.totalTimeMinutes % 1) * 60));
   const [p2Delay, setP2Delay] = useState(settings.player2.delaySeconds);
   const [p2ShowProgress, setP2ShowProgress] = useState(settings.player2.showProgressBar);
   const [p1Name, setP1Name] = useState(settings.player1.name);
@@ -57,13 +60,16 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   // Reset form state each time modal opens
   useEffect(() => {
     if (isOpen) {
-      setTotalMinutes(settings.player1.totalTimeMinutes);
+      setTotalMinutes(Math.floor(settings.player1.totalTimeMinutes));
+      setTotalSeconds(Math.round((settings.player1.totalTimeMinutes % 1) * 60));
       setDelaySeconds(settings.player1.delaySeconds);
       setShowProgress(settings.showProgressBar);
-      setP1Time(settings.player1.totalTimeMinutes);
+      setP1Minutes(Math.floor(settings.player1.totalTimeMinutes));
+      setP1Seconds(Math.round((settings.player1.totalTimeMinutes % 1) * 60));
       setP1Delay(settings.player1.delaySeconds);
       setP1ShowProgress(settings.player1.showProgressBar);
-      setP2Time(settings.player2.totalTimeMinutes);
+      setP2Minutes(Math.floor(settings.player2.totalTimeMinutes));
+      setP2Seconds(Math.round((settings.player2.totalTimeMinutes % 1) * 60));
       setP2Delay(settings.player2.delaySeconds);
       setP2ShowProgress(settings.player2.showProgressBar);
       setP1Name(settings.player1.name);
@@ -75,29 +81,24 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
 
   if (!isOpen) return null;
 
-  const formatTotalTime = (mins: number): string => {
-    const m = Math.floor(mins);
-    const s = Math.round((mins - m) * 60);
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
   const handleSave = () => {
+    const totalTime = advanced ? (p1Minutes + p1Seconds / 60) : (totalMinutes + totalSeconds / 60);
     const newSettings: ClockSettings = advanced
       ? {
-          totalTimeMinutes: p1Time,
+          totalTimeMinutes: p1Minutes + p1Seconds / 60,
           delaySeconds: p1Delay,
           theme,
           showProgressBar: p1ShowProgress || p2ShowProgress,
-          player1: { totalTimeMinutes: p1Time, delaySeconds: p1Delay, name: p1Name || 'Player 1', showProgressBar: p1ShowProgress },
-          player2: { totalTimeMinutes: p2Time, delaySeconds: p2Delay, name: p2Name || 'Player 2', showProgressBar: p2ShowProgress },
+          player1: { totalTimeMinutes: p1Minutes + p1Seconds / 60, delaySeconds: p1Delay, name: p1Name || 'Player 1', showProgressBar: p1ShowProgress },
+          player2: { totalTimeMinutes: p2Minutes + p2Seconds / 60, delaySeconds: p2Delay, name: p2Name || 'Player 2', showProgressBar: p2ShowProgress },
         }
       : {
-          totalTimeMinutes: totalMinutes,
+          totalTimeMinutes: totalTime,
           delaySeconds: delaySeconds,
           theme,
           showProgressBar: showProgress,
-          player1: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p1Name || 'Player 1', showProgressBar: showProgress },
-          player2: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p2Name || 'Player 2', showProgressBar: showProgress },
+          player1: { totalTimeMinutes: totalTime, delaySeconds: delaySeconds, name: p1Name || 'Player 1', showProgressBar: showProgress },
+          player2: { totalTimeMinutes: totalTime, delaySeconds: delaySeconds, name: p2Name || 'Player 2', showProgressBar: showProgress },
         };
     onSave(newSettings);
     document.documentElement.setAttribute('data-theme', theme);
@@ -105,13 +106,16 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   };
 
   const handleReset = () => {
-    setTotalMinutes(DEFAULT_SETTINGS.player1.totalTimeMinutes);
+    setTotalMinutes(Math.floor(DEFAULT_SETTINGS.player1.totalTimeMinutes));
+    setTotalSeconds(Math.round((DEFAULT_SETTINGS.player1.totalTimeMinutes % 1) * 60));
     setDelaySeconds(DEFAULT_SETTINGS.player1.delaySeconds);
     setShowProgress(DEFAULT_SETTINGS.showProgressBar);
-    setP1Time(DEFAULT_SETTINGS.player1.totalTimeMinutes);
+    setP1Minutes(Math.floor(DEFAULT_SETTINGS.player1.totalTimeMinutes));
+    setP1Seconds(Math.round((DEFAULT_SETTINGS.player1.totalTimeMinutes % 1) * 60));
     setP1Delay(DEFAULT_SETTINGS.player1.delaySeconds);
     setP1ShowProgress(DEFAULT_SETTINGS.player1.showProgressBar);
-    setP2Time(DEFAULT_SETTINGS.player2.totalTimeMinutes);
+    setP2Minutes(Math.floor(DEFAULT_SETTINGS.player2.totalTimeMinutes));
+    setP2Seconds(Math.round((DEFAULT_SETTINGS.player2.totalTimeMinutes % 1) * 60));
     setP2Delay(DEFAULT_SETTINGS.player2.delaySeconds);
     setP2ShowProgress(DEFAULT_SETTINGS.player2.showProgressBar);
     setP1Name(DEFAULT_SETTINGS.player1.name);
@@ -145,9 +149,10 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                   <button
                     key={preset.label}
                     type="button"
-                    className={`preset-btn ${totalMinutes === preset.time && delaySeconds === preset.delay ? 'preset-btn--active' : ''}`}
+                    className={`preset-btn ${totalMinutes === preset.time && totalSeconds === 0 ? 'preset-btn--active' : ''}`}
                     onClick={() => {
                       setTotalMinutes(preset.time);
+                      setTotalSeconds(0);
                       setDelaySeconds(preset.delay);
                     }}
                   >
@@ -164,24 +169,33 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                     min="1"
                     max="30"
                     step="1"
-                    value={Math.floor(totalMinutes)}
+                    value={totalMinutes}
                     onChange={(e) => setTotalMinutes(Number(e.target.value))}
                     className="input-range"
                   />
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={formatTotalTime(totalMinutes)}
-                    onChange={(e) => {
-                      const parts = e.target.value.split(':');
-                      if (parts.length === 2) {
-                        const m = parseInt(parts[0], 10) || 0;
-                        const s = parseInt(parts[1], 10) || 0;
-                        setTotalMinutes(m + s / 60);
-                      }
-                    }}
-                    className="time-input"
-                  />
+                  <div className="time-input-row">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="99"
+                      value={totalMinutes}
+                      onChange={(e) => setTotalMinutes(Math.max(0, Number(e.target.value)))}
+                      className="time-input"
+                      placeholder="Minutes"
+                    />
+                    <span>:</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="59"
+                      value={totalSeconds}
+                      onChange={(e) => setTotalSeconds(Math.max(0, Math.min(59, Number(e.target.value))))}
+                      className="time-input"
+                      placeholder="Seconds"
+                    />
+                  </div>
                 </div>
               </div>
               <div className="form-group form-group--delimiter">
@@ -216,110 +230,133 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
               </div>
             </>
           ) : (
-            <div className="players-settings">
-              <div className="player-settings">
-                <h3>Player 1</h3>
-                <div className="form-group">
-                  <label>Name</label>
-                  <input
-                    type="text"
-                    value={p1Name}
-                    onChange={(e) => setP1Name(e.target.value)}
-                    className="name-input"
-                    placeholder="Player 1"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Total Time</label>
-                  <div className="input-row">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={formatTotalTime(p1Time)}
-                      onChange={(e) => {
-                        const parts = e.target.value.split(':');
-                        if (parts.length === 2) {
-                          setP1Time(parseInt(parts[0], 10) + (parseInt(parts[1], 10) || 0) / 60);
-                        }
-                      }}
-                      className="time-input"
-                    />
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label>Delay</label>
-                  <div className="input-row">
+            <>
+              <div className="form-group form-group--delimiter">
+                <label>Player 1 Name</label>
+                <input
+                  type="text"
+                  value={p1Name}
+                  onChange={(e) => setP1Name(e.target.value)}
+                  className="name-input"
+                  placeholder="Player 1"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Player 1 Total Time</label>
+                <div className="input-row">
+                  <div className="time-input-row">
                     <input
                       type="number"
                       inputMode="numeric"
-                      value={p1Delay}
-                      onChange={(e) => setP1Delay(Number(e.target.value))}
+                      min="0"
+                      max="99"
+                      value={p1Minutes}
+                      onChange={(e) => setP1Minutes(Math.max(0, Number(e.target.value)))}
                       className="time-input"
+                      placeholder="Minutes"
                     />
-                  </div>
-                </div>
-                <div className="form-group form-group--toggle form-group--delimiter">
-                  <label>Progress Bar</label>
-                  <input
-                    type="checkbox"
-                    checked={p1ShowProgress}
-                    onChange={(e) => setP1ShowProgress(e.target.checked)}
-                    className="toggle-input"
-                  />
-                </div>
-              </div>
-              <div className="player-settings">
-                <h3>Player 2</h3>
-                <div className="form-group">
-                  <label>Name</label>
-                  <input
-                    type="text"
-                    value={p2Name}
-                    onChange={(e) => setP2Name(e.target.value)}
-                    className="name-input"
-                    placeholder="Player 2"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Total Time</label>
-                  <div className="input-row">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      value={formatTotalTime(p2Time)}
-                      onChange={(e) => {
-                        const parts = e.target.value.split(':');
-                        if (parts.length === 2) {
-                          setP2Time(parseInt(parts[0], 10) + (parseInt(parts[1], 10) || 0) / 60);
-                        }
-                      }}
-                      className="time-input"
-                    />
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label>Delay</label>
-                  <div className="input-row">
+                    <span>:</span>
                     <input
                       type="number"
                       inputMode="numeric"
-                      value={p2Delay}
-                      onChange={(e) => setP2Delay(Number(e.target.value))}
+                      min="0"
+                      max="59"
+                      value={p1Seconds}
+                      onChange={(e) => setP1Seconds(Math.max(0, Math.min(59, Number(e.target.value))))}
                       className="time-input"
+                      placeholder="Seconds"
                     />
                   </div>
                 </div>
-                <div className="form-group form-group--toggle form-group--delimiter">
-                  <label>Progress Bar</label>
+              </div>
+
+              <div className="form-group">
+                <label>Player 1 Delay</label>
+                <div className="input-row">
                   <input
-                    type="checkbox"
-                    checked={p2ShowProgress}
-                    onChange={(e) => setP2ShowProgress(e.target.checked)}
-                    className="toggle-input"
+                    type="number"
+                    inputMode="numeric"
+                    value={p1Delay}
+                    onChange={(e) => setP1Delay(Number(e.target.value))}
+                    className="time-input"
                   />
                 </div>
               </div>
-            </div>
+
+              <div className="form-group form-group--toggle">
+                <label>Player 1 Progress Bar</label>
+                <input
+                  type="checkbox"
+                  checked={p1ShowProgress}
+                  onChange={(e) => setP1ShowProgress(e.target.checked)}
+                  className="toggle-input"
+                />
+              </div>
+
+              <div className="form-group form-group--delimiter">
+                <label>Player 2 Name</label>
+                <input
+                  type="text"
+                  value={p2Name}
+                  onChange={(e) => setP2Name(e.target.value)}
+                  className="name-input"
+                  placeholder="Player 2"
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Player 2 Total Time</label>
+                <div className="input-row">
+                  <div className="time-input-row">
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="99"
+                      value={p2Minutes}
+                      onChange={(e) => setP2Minutes(Math.max(0, Number(e.target.value)))}
+                      className="time-input"
+                      placeholder="Minutes"
+                    />
+                    <span>:</span>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="59"
+                      value={p2Seconds}
+                      onChange={(e) => setP2Seconds(Math.max(0, Math.min(59, Number(e.target.value))))}
+                      className="time-input"
+                      placeholder="Seconds"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <label>Player 2 Delay</label>
+                <div className="input-row">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={p2Delay}
+                    onChange={(e) => setP2Delay(Number(e.target.value))}
+                    className="time-input"
+                  />
+                </div>
+              </div>
+
+              <div className="form-group form-group--toggle form-group--delimiter">
+                <label>Player 2 Progress Bar</label>
+                <input
+                  type="checkbox"
+                  checked={p2ShowProgress}
+                  onChange={(e) => setP2ShowProgress(e.target.checked)}
+                  className="toggle-input"
+                />
+              </div>
+            </>
           )}
 
           <div className="form-group form-group--theme">

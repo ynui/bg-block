@@ -337,6 +337,22 @@ body {
   flex-direction: column;
 }
 
+.modal--compact {
+  max-width: 400px;
+}
+
+.modal--compact .modal__body {
+  padding: 24px;
+}
+
+.modal--compact .modal__header {
+  padding: 16px 24px;
+}
+
+.modal--compact .modal__footer {
+  padding: 0 24px 16px;
+}
+
 .modal__body {
   padding: 32px 24px;
   overflow-y: auto;
@@ -561,6 +577,12 @@ body {
   text-align: center;
   transition: border-color 0.2s;
   -moz-appearance: textfield;
+}
+
+.time-input--compact {
+  width: 80px;
+  padding: 12px 10px;
+  font-size: 20px;
 }
 
 .time-input::-webkit-outer-spin-button,
