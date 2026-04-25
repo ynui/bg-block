@@ -29,58 +29,49 @@ export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
             </button>
           </div>
         </div>
-        <div className="modal__body">
-          <div className="stats-section">
-            <h3>Game</h3>
-            <div className="stats-grid">
-              <div className="stat-item">
-                <span className="stat-label">Total Game Time</span>
-                <span className="stat-value">{formatTime(totalGameTime)}</span>
-              </div>
+        <div className="modal__body stats-body">
+          <div className="stats-summary">
+            <span className="stats-summary__label">Total Game</span>
+            <span className="stats-summary__value">{formatTime(totalGameTime)}</span>
+          </div>
+
+          <div className="stats-player">
+            <div className="stats-player__header">Player 1</div>
+            <div className="stats-player__row">
+              <span>Play time</span>
+              <span>{formatTime(stats.player1.totalPlayTimeTenths)}</span>
+            </div>
+            <div className="stats-player__row">
+              <span>Turns</span>
+              <span>{stats.player1.turnCount}</span>
+            </div>
+            <div className="stats-player__row">
+              <span>Avg turn</span>
+              <span>{calcAvgTurn(stats.player1)}</span>
+            </div>
+            <div className="stats-player__row">
+              <span>Longest</span>
+              <span>{formatTime(stats.player1.longestTurnTenths)}</span>
             </div>
           </div>
 
-          <div className="stats-section">
-            <h3>Player 1</h3>
-            <div className="stats-grid">
-              <div className="stat-item">
-                <span className="stat-label">Total Play Time</span>
-                <span className="stat-value">{formatTime(stats.player1.totalPlayTimeTenths)}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Total Turns</span>
-                <span className="stat-value">{stats.player1.turnCount}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Avg Turn Duration</span>
-                <span className="stat-value">{calcAvgTurn(stats.player1)}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Longest Turn</span>
-                <span className="stat-value">{formatTime(stats.player1.longestTurnTenths)}</span>
-              </div>
+          <div className="stats-player">
+            <div className="stats-player__header">Player 2</div>
+            <div className="stats-player__row">
+              <span>Play time</span>
+              <span>{formatTime(stats.player2.totalPlayTimeTenths)}</span>
             </div>
-          </div>
-
-          <div className="stats-section">
-            <h3>Player 2</h3>
-            <div className="stats-grid">
-              <div className="stat-item">
-                <span className="stat-label">Total Play Time</span>
-                <span className="stat-value">{formatTime(stats.player2.totalPlayTimeTenths)}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Total Turns</span>
-                <span className="stat-value">{stats.player2.turnCount}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Avg Turn Duration</span>
-                <span className="stat-value">{calcAvgTurn(stats.player2)}</span>
-              </div>
-              <div className="stat-item">
-                <span className="stat-label">Longest Turn</span>
-                <span className="stat-value">{formatTime(stats.player2.longestTurnTenths)}</span>
-              </div>
+            <div className="stats-player__row">
+              <span>Turns</span>
+              <span>{stats.player2.turnCount}</span>
+            </div>
+            <div className="stats-player__row">
+              <span>Avg turn</span>
+              <span>{calcAvgTurn(stats.player2)}</span>
+            </div>
+            <div className="stats-player__row">
+              <span>Longest</span>
+              <span>{formatTime(stats.player2.longestTurnTenths)}</span>
             </div>
           </div>
         </div>
