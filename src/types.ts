@@ -2,8 +2,19 @@ export interface ClockSettings {
   totalTimeMinutes: number;
   delaySeconds: number;
   theme: 'amber' | 'blue' | 'pink';
-  player1: { totalTimeMinutes: number; delaySeconds: number; name: string };
-  player2: { totalTimeMinutes: number; delaySeconds: number; name: string };
+  showProgressBar: boolean;
+  player1: { 
+    totalTimeMinutes: number; 
+    delaySeconds: number; 
+    name: string;
+    showProgressBar: boolean;
+  };
+  player2: { 
+    totalTimeMinutes: number; 
+    delaySeconds: number; 
+    name: string;
+    showProgressBar: boolean;
+  };
 }
 
 export interface PlayerClock {

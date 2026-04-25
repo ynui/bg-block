@@ -304,7 +304,7 @@ body {
   background: var(--bg-card);
   border-radius: 16px;
   width: 100%;
-  max-width: 360px;
+  max-width: 500px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
@@ -365,10 +365,11 @@ body {
 
 .players-settings {
   display: flex;
-  gap: 24px;
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 500px) {
   .players-settings {
     flex-direction: column;
   }
@@ -376,9 +377,11 @@ body {
 
 .player-settings {
   flex: 1;
-  padding: 16px;
+  padding: 20px;
   background: var(--bg);
   border-radius: 12px;
+  display: flex;
+  flex-direction: column;
 }
 
 .player-settings h3 {
@@ -433,6 +436,51 @@ body {
   text-transform: uppercase;
   letter-spacing: 1px;
   text-align: center;
+}
+
+.form-group--toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.form-group--toggle label {
+  margin-bottom: 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+.toggle-input {
+  appearance: none;
+  width: 40px;
+  height: 20px;
+  background: var(--border);
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.toggle-input:checked {
+  background: var(--accent);
+}
+
+.toggle-input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--text);
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.toggle-input:checked::before {
+  transform: translateX(20px);
+  background: #000;
 }
 
 .input-row {
@@ -505,6 +553,13 @@ body {
 
 .name-input::placeholder {
   color: var(--text-dim);
+}
+
+.form-group--delimiter,
+.form-group--theme {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .theme-row {

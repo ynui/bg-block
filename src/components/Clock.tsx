@@ -7,6 +7,7 @@ interface ClockProps {
   formatTime: (seconds: number) => string;
   totalTimeTenths: number;
   totalDelayTenths: number;
+  showProgressBar: boolean;
   isWinner?: boolean;
   isGameOver?: boolean;
 }
@@ -18,6 +19,7 @@ export function Clock({
   formatTime, 
   totalTimeTenths,
   totalDelayTenths,
+  showProgressBar,
   isWinner, 
   isGameOver 
 }: ClockProps) {
@@ -42,16 +44,18 @@ export function Clock({
         {showDelay ? `${Math.ceil(player.delayRemaining / 10)}s` : ''}
       </div>
 
-      <div className="player__progress-container">
-        {isActive && !isGameOver && (
-          <div className={`player__progress-bar ${player.isInDelay ? 'player__progress-bar--delay' : 'player__progress-bar--time'}`}>
-            <div 
-              className="player__progress-fill" 
-              style={{ width: `${player.isInDelay ? delayProgress : timeProgress}%` }}
-            />
-          </div>
-        )}
-      </div>
+      {showProgressBar && (
+        <div className="player__progress-container">
+          {isActive && !isGameOver && (
+            <div className={`player__progress-bar ${player.isInDelay ? 'player__progress-bar--delay' : 'player__progress-bar--time'}`}>
+              <div 
+                className="player__progress-fill" 
+                style={{ width: `${player.isInDelay ? delayProgress : timeProgress}%` }}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

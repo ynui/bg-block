@@ -12,8 +12,9 @@ const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
   theme: 'amber',
-  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1' },
-  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2' },
+  showProgressBar: true,
+  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1', showProgressBar: true },
+  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2', showProgressBar: true },
 };
 
 const PRESETS: { label: string; time: number; delay: number }[] = [
@@ -34,10 +35,13 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [advanced, setAdvanced] = useState(false);
   const [totalMinutes, setTotalMinutes] = useState(settings.player1.totalTimeMinutes);
   const [delaySeconds, setDelaySeconds] = useState(settings.player1.delaySeconds);
+  const [showProgress, setShowProgress] = useState(settings.showProgressBar);
   const [p1Time, setP1Time] = useState(settings.player1.totalTimeMinutes);
   const [p1Delay, setP1Delay] = useState(settings.player1.delaySeconds);
+  const [p1ShowProgress, setP1ShowProgress] = useState(settings.player1.showProgressBar);
   const [p2Time, setP2Time] = useState(settings.player2.totalTimeMinutes);
   const [p2Delay, setP2Delay] = useState(settings.player2.delaySeconds);
+  const [p2ShowProgress, setP2ShowProgress] = useState(settings.player2.showProgressBar);
   const [p1Name, setP1Name] = useState(settings.player1.name);
   const [p2Name, setP2Name] = useState(settings.player2.name);
   const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
@@ -55,10 +59,13 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
     if (isOpen) {
       setTotalMinutes(settings.player1.totalTimeMinutes);
       setDelaySeconds(settings.player1.delaySeconds);
+      setShowProgress(settings.showProgressBar);
       setP1Time(settings.player1.totalTimeMinutes);
       setP1Delay(settings.player1.delaySeconds);
+      setP1ShowProgress(settings.player1.showProgressBar);
       setP2Time(settings.player2.totalTimeMinutes);
       setP2Delay(settings.player2.delaySeconds);
+      setP2ShowProgress(settings.player2.showProgressBar);
       setP1Name(settings.player1.name);
       setP2Name(settings.player2.name);
       setTheme(settings.theme);
@@ -80,15 +87,17 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
           totalTimeMinutes: p1Time,
           delaySeconds: p1Delay,
           theme,
-          player1: { totalTimeMinutes: p1Time, delaySeconds: p1Delay, name: p1Name || 'Player 1' },
-          player2: { totalTimeMinutes: p2Time, delaySeconds: p2Delay, name: p2Name || 'Player 2' },
+          showProgressBar: p1ShowProgress || p2ShowProgress,
+          player1: { totalTimeMinutes: p1Time, delaySeconds: p1Delay, name: p1Name || 'Player 1', showProgressBar: p1ShowProgress },
+          player2: { totalTimeMinutes: p2Time, delaySeconds: p2Delay, name: p2Name || 'Player 2', showProgressBar: p2ShowProgress },
         }
       : {
           totalTimeMinutes: totalMinutes,
           delaySeconds: delaySeconds,
           theme,
-          player1: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p1Name || 'Player 1' },
-          player2: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p2Name || 'Player 2' },
+          showProgressBar: showProgress,
+          player1: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p1Name || 'Player 1', showProgressBar: showProgress },
+          player2: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p2Name || 'Player 2', showProgressBar: showProgress },
         };
     onSave(newSettings);
     document.documentElement.setAttribute('data-theme', theme);
@@ -98,10 +107,13 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const handleReset = () => {
     setTotalMinutes(DEFAULT_SETTINGS.player1.totalTimeMinutes);
     setDelaySeconds(DEFAULT_SETTINGS.player1.delaySeconds);
+    setShowProgress(DEFAULT_SETTINGS.showProgressBar);
     setP1Time(DEFAULT_SETTINGS.player1.totalTimeMinutes);
     setP1Delay(DEFAULT_SETTINGS.player1.delaySeconds);
+    setP1ShowProgress(DEFAULT_SETTINGS.player1.showProgressBar);
     setP2Time(DEFAULT_SETTINGS.player2.totalTimeMinutes);
     setP2Delay(DEFAULT_SETTINGS.player2.delaySeconds);
+    setP2ShowProgress(DEFAULT_SETTINGS.player2.showProgressBar);
     setP1Name(DEFAULT_SETTINGS.player1.name);
     setP2Name(DEFAULT_SETTINGS.player2.name);
     setTheme(DEFAULT_SETTINGS.theme);
@@ -172,7 +184,7 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                   />
                 </div>
               </div>
-              <div className="form-group">
+              <div className="form-group form-group--delimiter">
                 <label>Delay (seconds)</label>
                 <div className="input-row">
                   <input
@@ -191,6 +203,16 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                     className="time-input"
                   />
                 </div>
+              </div>
+
+              <div className="form-group form-group--toggle form-group--delimiter">
+                <label>Progress Bar</label>
+                <input
+                  type="checkbox"
+                  checked={showProgress}
+                  onChange={(e) => setShowProgress(e.target.checked)}
+                  className="toggle-input"
+                />
               </div>
             </>
           ) : (
@@ -236,6 +258,15 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                     />
                   </div>
                 </div>
+                <div className="form-group form-group--toggle form-group--delimiter">
+                  <label>Progress Bar</label>
+                  <input
+                    type="checkbox"
+                    checked={p1ShowProgress}
+                    onChange={(e) => setP1ShowProgress(e.target.checked)}
+                    className="toggle-input"
+                  />
+                </div>
               </div>
               <div className="player-settings">
                 <h3>Player 2</h3>
@@ -278,11 +309,20 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
                     />
                   </div>
                 </div>
+                <div className="form-group form-group--toggle form-group--delimiter">
+                  <label>Progress Bar</label>
+                  <input
+                    type="checkbox"
+                    checked={p2ShowProgress}
+                    onChange={(e) => setP2ShowProgress(e.target.checked)}
+                    className="toggle-input"
+                  />
+                </div>
               </div>
             </div>
           )}
 
-          <div className="form-group">
+          <div className="form-group form-group--theme">
             <label>Theme</label>
             <div className="theme-row">
               {THEMES.map((t) => (

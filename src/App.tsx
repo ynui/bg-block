@@ -39,6 +39,7 @@ export default function App() {
           formatTime={formatTime}
           totalTimeTenths={settings.player1.totalTimeMinutes * 60 * 10}
           totalDelayTenths={settings.player1.delaySeconds * 10}
+          showProgressBar={settings.player1.showProgressBar}
           isWinner={state.winner === 1}
           isGameOver={state.winner !== null}
         />
@@ -49,6 +50,7 @@ export default function App() {
           formatTime={formatTime}
           totalTimeTenths={settings.player2.totalTimeMinutes * 60 * 10}
           totalDelayTenths={settings.player2.delaySeconds * 10}
+          showProgressBar={settings.player2.showProgressBar}
           isWinner={state.winner === 2}
           isGameOver={state.winner !== null}
         />
@@ -82,7 +84,7 @@ export default function App() {
                 className="controls__btn"
                 onClick={toggleFullscreen}
               >
-                ⛶
+                FULLSCREEN
               </button>
             )}
             {showControlsWhenPaused && (

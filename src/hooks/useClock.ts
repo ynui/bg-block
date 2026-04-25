@@ -7,8 +7,9 @@ const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
   theme: 'amber',
-  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1' },
-  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2' },
+  showProgressBar: true,
+  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1', showProgressBar: true },
+  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2', showProgressBar: true },
 };
 
 function loadSettings(): ClockSettings {
@@ -17,11 +18,17 @@ function loadSettings(): ClockSettings {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (!parsed.player1) {
-        parsed.player1 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 1' };
-        parsed.player2 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 2' };
+        parsed.player1 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 1', showProgressBar: true };
+        parsed.player2 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 2', showProgressBar: true };
       }
       parsed.player1.name = parsed.player1.name || 'Player 1';
       parsed.player2.name = parsed.player2.name || 'Player 2';
+      
+      // Default to true if setting doesn't exist
+      if (parsed.showProgressBar === undefined) parsed.showProgressBar = true;
+      if (parsed.player1.showProgressBar === undefined) parsed.player1.showProgressBar = true;
+      if (parsed.player2.showProgressBar === undefined) parsed.player2.showProgressBar = true;
+
       return parsed;
     }
   } catch { /* ignore parse errors */ }
