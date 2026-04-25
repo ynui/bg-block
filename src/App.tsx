@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Clock } from './components/Clock';
 import { Settings } from './components/Settings';
 import { Stats } from './components/Stats';
@@ -8,6 +8,49 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const clock = useClock();
   const { state, settings, stats, statsOpen, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats } = clock;
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
+  useEffect(() => {
+    const requestWakeLock = async () => {
+      if ('wakeLock' in navigator && state.isRunning && !state.isPaused) {
+        try {
+          wakeLockRef.current = await navigator.wakeLock.request('screen');
+        } catch (err) {
+          console.error(`${(err as Error).name}, ${(err as Error).message}`);
+        }
+      }
+    };
+
+    const releaseWakeLock = async () => {
+      if (wakeLockRef.current) {
+        try {
+          await wakeLockRef.current.release();
+          wakeLockRef.current = null;
+        } catch (err) {
+          console.error(`${(err as Error).name}, ${(err as Error).message}`);
+        }
+      }
+    };
+
+    if (state.isRunning && !state.isPaused) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && state.isRunning && !state.isPaused) {
+        requestWakeLock();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      releaseWakeLock();
+    };
+  }, [state.isRunning, state.isPaused]);
 
   const handleTap = useCallback(() => {
     if (state.isRunning && !state.isPaused) {
