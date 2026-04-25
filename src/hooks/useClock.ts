@@ -36,7 +36,7 @@ function saveSettings(settings: ClockSettings): void {
 
 const createInitialClock = (settings: ClockSettings, player: 1 | 2): PlayerClock => ({
   timeRemaining: (player === 1 ? settings.player1.totalTimeMinutes : settings.player2.totalTimeMinutes) * 60 * 10,
-  delayRemaining: player === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds,
+  delayRemaining: (player === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds) * 10,
   isActive: false,
   isInDelay: false,
 });
@@ -56,8 +56,6 @@ const createInitialStats = (): GameStats => ({
   player2: { totalPlayTimeTenths: 0, turnCount: 0, longestTurnTenths: 0, totalTurnTenths: 0 },
 });
 
-let tickCount = 0;
-
 export function useClock() {
   const [settings, setSettings] = useState<ClockSettings>(() => loadSettings());
   const [state, setState] = useState<ClockState>(() => createInitialState(loadSettings()));
@@ -69,9 +67,6 @@ export function useClock() {
   const turnEndRecordedRef = useRef(false);
 
   const tick = useCallback(() => {
-    tickCount++;
-    const shouldDecrementDelay = tickCount % 10 === 0;
-
     setState((prev: ClockState) => {
       const activeKey = prev.activePlayer === 1 ? 'player1' : 'player2';
       const activeClock = prev[activeKey];
@@ -83,14 +78,10 @@ export function useClock() {
       let updatedIsInDelay: boolean | undefined;
 
       if (activeClock.isInDelay) {
-        if (shouldDecrementDelay) {
-          newTimeRemaining = activeClock.timeRemaining;
-          updatedDelayRemaining = Math.max(0, activeClock.delayRemaining - 1);
-          if (updatedDelayRemaining === 0) {
-            updatedIsInDelay = false;
-          }
-        } else {
-          newTimeRemaining = activeClock.timeRemaining;
+        newTimeRemaining = activeClock.timeRemaining;
+        updatedDelayRemaining = Math.max(0, activeClock.delayRemaining - 1);
+        if (updatedDelayRemaining === 0) {
+          updatedIsInDelay = false;
         }
       } else {
         newTimeRemaining = Math.max(0, activeClock.timeRemaining - 1);
@@ -166,11 +157,10 @@ const updateStatsIncrement = (currentStats: GameStats) => {
   }, [tick]);
 
   const start = useCallback(() => {
-    tickCount = 0;
     setState((prev: ClockState) => {
       if (prev.isRunning) return prev;
       const activeKey = prev.activePlayer === 1 ? 'player1' : 'player2';
-      const delayToUse = prev.activePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
+      const delayToUse = (prev.activePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds) * 10;
       return {
         ...prev,
         isPaused: false,
@@ -196,13 +186,12 @@ const updateStatsIncrement = (currentStats: GameStats) => {
   }, []);
 
   const switchPlayer = useCallback(() => {
-    tickCount = 0;
     setState((prev: ClockState) => {
       if (!prev.isRunning || prev.isPaused) return prev;
       const currentPlayer = prev.activePlayer;
       const newActivePlayer = prev.activePlayer === 1 ? 2 : 1;
       const newActiveKey = newActivePlayer === 1 ? 'player1' : 'player2';
-      const delayToUse = newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds;
+      const delayToUse = (newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds) * 10;
       const turnDuration = currentTurnTicksRef.current;
 
 if (turnDuration > 0 && !turnEndRecordedRef.current) {
@@ -239,7 +228,6 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
   }, [settings.player1.delaySeconds, settings.player2.delaySeconds]);
 
   const reset = useCallback(() => {
-    tickCount = 0;
     currentTurnTicksRef.current = 0;
     turnEndRecordedRef.current = false;
     setState(createInitialState(settings));

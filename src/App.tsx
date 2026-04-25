@@ -37,6 +37,8 @@ export default function App() {
           playerName={settings.player1.name}
           isActive={state.activePlayer === 1}
           formatTime={formatTime}
+          totalTimeTenths={settings.player1.totalTimeMinutes * 60 * 10}
+          totalDelayTenths={settings.player1.delaySeconds * 10}
           isWinner={state.winner === 1}
           isGameOver={state.winner !== null}
         />
@@ -45,6 +47,8 @@ export default function App() {
           playerName={settings.player2.name}
           isActive={state.activePlayer === 2}
           formatTime={formatTime}
+          totalTimeTenths={settings.player2.totalTimeMinutes * 60 * 10}
+          totalDelayTenths={settings.player2.delaySeconds * 10}
           isWinner={state.winner === 2}
           isGameOver={state.winner !== null}
         />

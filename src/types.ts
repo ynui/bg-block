@@ -7,8 +7,8 @@ export interface ClockSettings {
 }
 
 export interface PlayerClock {
-  timeRemaining: number;
-  delayRemaining: number;
+  timeRemaining: number; // Tenths of a second
+  delayRemaining: number; // Tenths of a second
   isActive: boolean;
   isInDelay: boolean;
 }
