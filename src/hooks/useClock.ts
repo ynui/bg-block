@@ -7,8 +7,8 @@ const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
   theme: 'amber',
-  player1: { totalTimeMinutes: 5, delaySeconds: 12 },
-  player2: { totalTimeMinutes: 5, delaySeconds: 12 },
+  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1' },
+  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2' },
 };
 
 function loadSettings(): ClockSettings {
@@ -17,9 +17,11 @@ function loadSettings(): ClockSettings {
     if (saved) {
       const parsed = JSON.parse(saved);
       if (!parsed.player1) {
-        parsed.player1 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds };
-        parsed.player2 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds };
+        parsed.player1 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 1' };
+        parsed.player2 = { totalTimeMinutes: parsed.totalTimeMinutes, delaySeconds: parsed.delaySeconds, name: 'Player 2' };
       }
+      parsed.player1.name = parsed.player1.name || 'Player 1';
+      parsed.player2.name = parsed.player2.name || 'Player 2';
       return parsed;
     }
   } catch { /* ignore parse errors */ }

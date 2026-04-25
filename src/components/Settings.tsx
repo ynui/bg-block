@@ -12,9 +12,15 @@ const DEFAULT_SETTINGS: ClockSettings = {
   totalTimeMinutes: 5,
   delaySeconds: 12,
   theme: 'amber',
-  player1: { totalTimeMinutes: 5, delaySeconds: 12 },
-  player2: { totalTimeMinutes: 5, delaySeconds: 12 },
+  player1: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 1' },
+  player2: { totalTimeMinutes: 5, delaySeconds: 12, name: 'Player 2' },
 };
+
+const PRESETS: { label: string; time: number; delay: number }[] = [
+  { label: 'Blitz', time: 2, delay: 5 },
+  { label: 'Standard', time: 5, delay: 12 },
+  { label: 'Long', time: 10, delay: 15 },
+];
 
 const MIN_DELAY = 0;
 const MAX_DELAY = 30;
@@ -32,7 +38,9 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
   const [p1Delay, setP1Delay] = useState(settings.player1.delaySeconds);
   const [p2Time, setP2Time] = useState(settings.player2.totalTimeMinutes);
   const [p2Delay, setP2Delay] = useState(settings.player2.delaySeconds);
-const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
+  const [p1Name, setP1Name] = useState(settings.player1.name);
+  const [p2Name, setP2Name] = useState(settings.player2.name);
+  const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -51,6 +59,8 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
       setP1Delay(settings.player1.delaySeconds);
       setP2Time(settings.player2.totalTimeMinutes);
       setP2Delay(settings.player2.delaySeconds);
+      setP1Name(settings.player1.name);
+      setP2Name(settings.player2.name);
       setTheme(settings.theme);
       document.documentElement.setAttribute('data-theme', settings.theme);
     }
@@ -70,15 +80,15 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
           totalTimeMinutes: p1Time,
           delaySeconds: p1Delay,
           theme,
-          player1: { totalTimeMinutes: p1Time, delaySeconds: p1Delay },
-          player2: { totalTimeMinutes: p2Time, delaySeconds: p2Delay },
+          player1: { totalTimeMinutes: p1Time, delaySeconds: p1Delay, name: p1Name || 'Player 1' },
+          player2: { totalTimeMinutes: p2Time, delaySeconds: p2Delay, name: p2Name || 'Player 2' },
         }
       : {
           totalTimeMinutes: totalMinutes,
           delaySeconds: delaySeconds,
           theme,
-          player1: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds },
-          player2: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds },
+          player1: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p1Name || 'Player 1' },
+          player2: { totalTimeMinutes: totalMinutes, delaySeconds: delaySeconds, name: p2Name || 'Player 2' },
         };
     onSave(newSettings);
     document.documentElement.setAttribute('data-theme', theme);
@@ -92,6 +102,8 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
     setP1Delay(DEFAULT_SETTINGS.player1.delaySeconds);
     setP2Time(DEFAULT_SETTINGS.player2.totalTimeMinutes);
     setP2Delay(DEFAULT_SETTINGS.player2.delaySeconds);
+    setP1Name(DEFAULT_SETTINGS.player1.name);
+    setP2Name(DEFAULT_SETTINGS.player2.name);
     setTheme(DEFAULT_SETTINGS.theme);
     document.documentElement.setAttribute('data-theme', DEFAULT_SETTINGS.theme);
   };
@@ -116,6 +128,22 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
         <div className="modal__body">
           {!advanced ? (
             <>
+              <div className="presets">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className={`preset-btn ${totalMinutes === preset.time && delaySeconds === preset.delay ? 'preset-btn--active' : ''}`}
+                    onClick={() => {
+                      setTotalMinutes(preset.time);
+                      setDelaySeconds(preset.delay);
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
               <div className="form-group">
                 <label>Total Time</label>
                 <div className="input-row">
@@ -170,6 +198,16 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
               <div className="player-settings">
                 <h3>Player 1</h3>
                 <div className="form-group">
+                  <label>Name</label>
+                  <input
+                    type="text"
+                    value={p1Name}
+                    onChange={(e) => setP1Name(e.target.value)}
+                    className="name-input"
+                    placeholder="Player 1"
+                  />
+                </div>
+                <div className="form-group">
                   <label>Total Time</label>
                   <div className="input-row">
                     <input
@@ -201,6 +239,16 @@ const [theme, setTheme] = useState<ClockSettings['theme']>(settings.theme);
               </div>
               <div className="player-settings">
                 <h3>Player 2</h3>
+                <div className="form-group">
+                  <label>Name</label>
+                  <input
+                    type="text"
+                    value={p2Name}
+                    onChange={(e) => setP2Name(e.target.value)}
+                    className="name-input"
+                    placeholder="Player 2"
+                  />
+                </div>
                 <div className="form-group">
                   <label>Total Time</label>
                   <div className="input-row">

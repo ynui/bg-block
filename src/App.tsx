@@ -34,7 +34,7 @@ export default function App() {
       >
         <Clock
           player={state.player1}
-          playerNumber={1}
+          playerName={settings.player1.name}
           isActive={state.activePlayer === 1}
           formatTime={formatTime}
           isWinner={state.winner === 1}
@@ -42,7 +42,7 @@ export default function App() {
         />
         <Clock
           player={state.player2}
-          playerNumber={2}
+          playerName={settings.player2.name}
           isActive={state.activePlayer === 2}
           formatTime={formatTime}
           isWinner={state.winner === 2}
@@ -110,6 +110,7 @@ export default function App() {
         isOpen={statsOpen}
         onClose={hideStats}
         stats={stats}
+        settings={settings}
         formatTime={formatTime}
       />
     </div>

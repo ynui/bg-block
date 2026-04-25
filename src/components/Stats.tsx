@@ -1,13 +1,14 @@
-import type { GameStats } from '../types';
+import type { GameStats, ClockSettings } from '../types';
 
 interface StatsProps {
   isOpen: boolean;
   onClose: () => void;
   stats: GameStats;
+  settings: ClockSettings;
   formatTime: (tenths: number) => string;
 }
 
-export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
+export function Stats({ isOpen, onClose, stats, settings, formatTime }: StatsProps) {
   if (!isOpen) return null;
 
   const calcAvgTurn = (playerStats: typeof stats.player1): string => {
@@ -36,7 +37,7 @@ export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
           </div>
 
           <div className="stats-player">
-            <div className="stats-player__header">Player 1</div>
+            <div className="stats-player__header">{settings.player1.name}</div>
             <div className="stats-player__row">
               <span>Play time</span>
               <span>{formatTime(stats.player1.totalPlayTimeTenths)}</span>
@@ -56,7 +57,7 @@ export function Stats({ isOpen, onClose, stats, formatTime }: StatsProps) {
           </div>
 
           <div className="stats-player">
-            <div className="stats-player__header">Player 2</div>
+            <div className="stats-player__header">{settings.player2.name}</div>
             <div className="stats-player__row">
               <span>Play time</span>
               <span>{formatTime(stats.player2.totalPlayTimeTenths)}</span>

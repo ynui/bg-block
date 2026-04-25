@@ -2,8 +2,8 @@ export interface ClockSettings {
   totalTimeMinutes: number;
   delaySeconds: number;
   theme: 'amber' | 'blue' | 'pink';
-  player1: { totalTimeMinutes: number; delaySeconds: number };
-  player2: { totalTimeMinutes: number; delaySeconds: number };
+  player1: { totalTimeMinutes: number; delaySeconds: number; name: string };
+  player2: { totalTimeMinutes: number; delaySeconds: number; name: string };
 }
 
 export interface PlayerClock {
