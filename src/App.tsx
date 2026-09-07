@@ -4,9 +4,11 @@ import { Settings } from './components/Settings';
 import { Stats } from './components/Stats';
 import { TimeEditModal } from './components/TimeEditModal';
 import { useClock } from './hooks/useClock';
+import { ConfirmModal } from './components/ConfirmModal';
 
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [endConfirmOpen, setEndConfirmOpen] = useState(false);
   const clock = useClock();
   const { state, settings, stats, statsOpen, timeEditModal, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats, openTimeEditModal, closeTimeEditModal, updatePlayerTime } = clock;
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -122,7 +124,7 @@ export default function App() {
             {showControlsWhenPaused && (
               <button
                 className="controls__btn controls__btn--danger"
-                onClick={reset}
+                onClick={() => setEndConfirmOpen(true)}
               >
                 END
               </button>
@@ -175,6 +177,19 @@ export default function App() {
         onClose={closeTimeEditModal}
         onSave={updatePlayerTime}
         playerName={timeEditModal.player === 1 ? settings.player1.name : timeEditModal.player === 2 ? settings.player2.name : ''}
+      />
+
+      <ConfirmModal
+        isOpen={endConfirmOpen}
+        title="End Game"
+        message="End the current game? Both clocks and all stats will be reset."
+        confirmLabel="End Game"
+        danger
+        onConfirm={() => {
+          reset();
+          setEndConfirmOpen(false);
+        }}
+        onCancel={() => setEndConfirmOpen(false)}
       />
     </div>
   );

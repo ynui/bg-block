@@ -72,7 +72,23 @@ export function useClock() {
   const intervalRef = useRef<number | null>(null);
   const currentTurnTicksRef = useRef(0);
   const activePlayerRef = useRef<1 | 2>(1);
-  const turnEndRecordedRef = useRef(false);
+  const lastTickRef = useRef(0);
+
+  const recordTurnEnd = useCallback((playerKey: 'player1' | 'player2') => {
+    const duration = currentTurnTicksRef.current;
+    currentTurnTicksRef.current = 0;
+    if (duration > 0) {
+      setStats((s) => ({
+        ...s,
+        [playerKey]: {
+          ...s[playerKey],
+          turnCount: s[playerKey].turnCount + 1,
+          totalTurnTenths: s[playerKey].totalTurnTenths + duration,
+          longestTurnTenths: Math.max(s[playerKey].longestTurnTenths, duration),
+        },
+      }));
+    }
+  }, []);
 
   const tick = useCallback(() => {
     setState((prev: ClockState) => {
@@ -99,24 +115,7 @@ export function useClock() {
 
       if (newTimeRemaining === 0) {
         const winner = prev.activePlayer === 1 ? 2 : 1;
-        const turnDuration = currentTurnTicksRef.current;
-
-        if (turnDuration > 0 && !turnEndRecordedRef.current) {
-          turnEndRecordedRef.current = true;
-          const finishTurn = (currentStats: GameStats) => {
-            const playerStats = currentStats[activeKey];
-            return {
-              ...currentStats,
-              [activeKey]: {
-                ...playerStats,
-                turnCount: playerStats.turnCount + 1,
-                totalTurnTenths: playerStats.totalTurnTenths + turnDuration,
-                longestTurnTenths: Math.max(playerStats.longestTurnTenths, turnDuration),
-              },
-            };
-          };
-          setStats(finishTurn);
-        }
+        recordTurnEnd(activeKey);
 
         activePlayerRef.current = winner;
         return {
@@ -132,7 +131,7 @@ export function useClock() {
         };
       }
 
-const updateStatsIncrement = (currentStats: GameStats) => {
+      const updateStatsIncrement = (currentStats: GameStats) => {
         const playerKey = prev.activePlayer === 1 ? 'player1' : 'player2';
         return {
           ...currentStats,
@@ -155,12 +154,31 @@ const updateStatsIncrement = (currentStats: GameStats) => {
         },
       };
     });
-  }, []);
+  }, [recordTurnEnd]);
 
   useEffect(() => {
-    intervalRef.current = window.setInterval(tick, 100);
+    const TICK_MS = 100;
+    let active = true;
+
+    const scheduleTick = () => {
+      if (!active) return;
+      const now = performance.now();
+      const elapsed = now - lastTickRef.current;
+      const delay = Math.max(0, TICK_MS - (elapsed % TICK_MS));
+      intervalRef.current = window.setTimeout(() => {
+        if (!active) return;
+        lastTickRef.current = performance.now();
+        tick();
+        scheduleTick();
+      }, delay);
+    };
+
+    lastTickRef.current = performance.now();
+    scheduleTick();
+
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      active = false;
+      if (intervalRef.current) clearTimeout(intervalRef.current);
     };
   }, [tick]);
 
@@ -182,10 +200,6 @@ const updateStatsIncrement = (currentStats: GameStats) => {
     });
   }, [settings.player1.delaySeconds, settings.player2.delaySeconds]);
 
-  const pause = useCallback(() => {
-    setState((prev: ClockState) => ({ ...prev, isPaused: true }));
-  }, []);
-
   const toggle = useCallback(() => {
     setState((prev: ClockState) => {
       if (!prev.isRunning) return prev;
@@ -200,28 +214,9 @@ const updateStatsIncrement = (currentStats: GameStats) => {
       const newActivePlayer = prev.activePlayer === 1 ? 2 : 1;
       const newActiveKey = newActivePlayer === 1 ? 'player1' : 'player2';
       const delayToUse = (newActivePlayer === 1 ? settings.player1.delaySeconds : settings.player2.delaySeconds) * 10;
-      const turnDuration = currentTurnTicksRef.current;
 
-if (turnDuration > 0 && !turnEndRecordedRef.current) {
-        const playerKey = currentPlayer === 1 ? 'player1' : 'player2';
-        turnEndRecordedRef.current = true;
-        setStats((currentStats: GameStats) => {
-          const playerStats = currentStats[playerKey];
-          return {
-            ...currentStats,
-            [playerKey]: {
-              ...playerStats,
-              turnCount: playerStats.turnCount + 1,
-              totalTurnTenths: playerStats.totalTurnTenths + turnDuration,
-              longestTurnTenths: Math.max(playerStats.longestTurnTenths, turnDuration),
-            },
-          };
-        });
-      }
-
-      currentTurnTicksRef.current = 0;
+      recordTurnEnd(currentPlayer === 1 ? 'player1' : 'player2');
       activePlayerRef.current = newActivePlayer;
-      turnEndRecordedRef.current = false;
 
       return {
         ...prev,
@@ -233,11 +228,10 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
         },
       };
     });
-  }, [settings.player1.delaySeconds, settings.player2.delaySeconds]);
+  }, [settings.player1.delaySeconds, settings.player2.delaySeconds, recordTurnEnd]);
 
   const reset = useCallback(() => {
     currentTurnTicksRef.current = 0;
-    turnEndRecordedRef.current = false;
     setState(createInitialState(settings));
     setStats(createInitialStats());
   }, [settings]);
@@ -284,8 +278,8 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
       return secs.toFixed(1);
     }
     const mins = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${mins}:${Math.floor(s).toString().padStart(2, '0')}`;
+    const s = Math.floor(secs % 60);
+    return `${mins}:${s.toString().padStart(2, '0')}`;
   };
 
   return {
@@ -295,7 +289,6 @@ if (turnDuration > 0 && !turnEndRecordedRef.current) {
     statsOpen,
     timeEditModal,
     start,
-    pause,
     toggle,
     switchPlayer,
     reset,
