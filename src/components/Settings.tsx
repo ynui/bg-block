@@ -6,6 +6,8 @@ interface SettingsProps {
   onClose: () => void;
   settings: ClockSettings;
   onSave: (settings: ClockSettings) => void;
+  installState: 'available' | 'installed' | 'ios' | 'none';
+  onInstall: () => void;
 }
 
 const DEFAULT_SETTINGS: ClockSettings = {
@@ -31,7 +33,7 @@ const THEMES: { value: ClockSettings['theme']; label: string; color: string }[] 
   { value: 'pink', label: 'Pink', color: '#ec4899' },
 ];
 
-export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
+export function Settings({ isOpen, onClose, settings, onSave, installState, onInstall }: SettingsProps) {
   const [advanced, setAdvanced] = useState(false);
   const [totalMinutes, setTotalMinutes] = useState(Math.floor(settings.player1.totalTimeMinutes));
   const [totalSeconds, setTotalSeconds] = useState(Math.round((settings.player1.totalTimeMinutes % 1) * 60));
@@ -377,6 +379,21 @@ export function Settings({ isOpen, onClose, settings, onSave }: SettingsProps) {
               ))}
             </div>
           </div>
+
+          {installState !== 'installed' && installState !== 'none' && (
+            <div className="form-group form-group--delimiter">
+              <label>Install App</label>
+              {installState === 'available' ? (
+                <button type="button" className="btn btn--primary btn--install" onClick={onInstall}>
+                  Install App
+                </button>
+              ) : (
+                <p className="install-hint">
+                  Tap the Share button in Safari, then select &ldquo;Add to Home Screen&rdquo;.
+                </p>
+              )}
+            </div>
+          )}
         </div>
         <div className="modal__footer">
           <button className="btn btn--secondary" onClick={handleReset}>

@@ -731,6 +731,23 @@ body {
   line-height: 1.5;
 }
 
+.btn--install {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.install-hint {
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* ----- RESPONSIVE ----- */
 
 @media (max-height: 400px) {

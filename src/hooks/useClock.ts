@@ -92,66 +92,37 @@ export function useClock() {
 
   const tick = useCallback(() => {
     setState((prev: ClockState) => {
-      const activeKey = prev.activePlayer === 1 ? 'player1' : 'player2';
-      const activeClock = prev[activeKey];
-
       if (prev.isPaused || !prev.isRunning) return prev;
 
-      let newTimeRemaining: number;
-      let updatedDelayRemaining: number | undefined;
-      let updatedIsInDelay: boolean | undefined;
+      const activeKey = prev.activePlayer === 1 ? 'player1' : 'player2';
+      const activeClock = prev[activeKey];
+      const inDelay = activeClock.isInDelay;
 
-      if (activeClock.isInDelay) {
-        newTimeRemaining = activeClock.timeRemaining;
-        updatedDelayRemaining = Math.max(0, activeClock.delayRemaining - 1);
-        if (updatedDelayRemaining === 0) {
-          updatedIsInDelay = false;
-        }
-      } else {
-        newTimeRemaining = Math.max(0, activeClock.timeRemaining - 1);
-        updatedDelayRemaining = activeClock.delayRemaining;
-        updatedIsInDelay = false;
-      }
+      const nextTime = inDelay ? activeClock.timeRemaining : Math.max(0, activeClock.timeRemaining - 1);
+      const nextDelay = inDelay ? Math.max(0, activeClock.delayRemaining - 1) : activeClock.delayRemaining;
+      const nextInDelay = inDelay ? nextDelay > 0 : false;
 
-      if (newTimeRemaining === 0) {
+      if (nextTime === 0) {
         const winner = prev.activePlayer === 1 ? 2 : 1;
         recordTurnEnd(activeKey);
-
         activePlayerRef.current = winner;
         return {
           ...prev,
-          [activeKey]: {
-            ...activeClock,
-            timeRemaining: 0,
-            delayRemaining: 0,
-            isInDelay: false,
-          },
+          [activeKey]: { ...activeClock, timeRemaining: 0, delayRemaining: 0, isInDelay: false },
           isPaused: true,
           winner,
         };
       }
 
-      const updateStatsIncrement = (currentStats: GameStats) => {
-        const playerKey = prev.activePlayer === 1 ? 'player1' : 'player2';
-        return {
-          ...currentStats,
-          [playerKey]: {
-            ...currentStats[playerKey],
-            totalPlayTimeTenths: currentStats[playerKey].totalPlayTimeTenths + 1,
-          },
-        };
-      };
       currentTurnTicksRef.current += 1;
-      setStats(updateStatsIncrement);
+      setStats((s) => ({
+        ...s,
+        [activeKey]: { ...s[activeKey], totalPlayTimeTenths: s[activeKey].totalPlayTimeTenths + 1 },
+      }));
 
       return {
         ...prev,
-        [activeKey]: {
-          ...activeClock,
-          timeRemaining: newTimeRemaining,
-          delayRemaining: updatedDelayRemaining ?? activeClock.delayRemaining,
-          isInDelay: updatedIsInDelay ?? activeClock.isInDelay,
-        },
+        [activeKey]: { ...activeClock, timeRemaining: nextTime, delayRemaining: nextDelay, isInDelay: nextInDelay },
       };
     });
   }, [recordTurnEnd]);

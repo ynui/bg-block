@@ -1,68 +1,44 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
 import { Clock } from './components/Clock';
 import { Settings } from './components/Settings';
 import { Stats } from './components/Stats';
 import { TimeEditModal } from './components/TimeEditModal';
-import { useClock } from './hooks/useClock';
 import { ConfirmModal } from './components/ConfirmModal';
+import { useClock } from './hooks/useClock';
+import { useWakeLock } from './hooks/useWakeLock';
+import { useInstallPrompt } from './hooks/useInstallPrompt';
 
 export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [endConfirmOpen, setEndConfirmOpen] = useState(false);
-  const clock = useClock();
-  const { state, settings, stats, statsOpen, timeEditModal, start, toggle, switchPlayer, reset, updateSettings, formatTime, showStats, hideStats, openTimeEditModal, closeTimeEditModal, updatePlayerTime } = clock;
-  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const {
+    state,
+    settings,
+    stats,
+    statsOpen,
+    timeEditModal,
+    start,
+    toggle,
+    switchPlayer,
+    reset,
+    updateSettings,
+    formatTime,
+    showStats,
+    hideStats,
+    openTimeEditModal,
+    closeTimeEditModal,
+    updatePlayerTime,
+  } = useClock();
+  const { installState, install: handleInstall } = useInstallPrompt();
 
-  useEffect(() => {
-    const requestWakeLock = async () => {
-      if ('wakeLock' in navigator && state.isRunning && !state.isPaused) {
-        try {
-          wakeLockRef.current = await navigator.wakeLock.request('screen');
-        } catch (err) {
-          console.error(`${(err as Error).name}, ${(err as Error).message}`);
-        }
-      }
-    };
+  const isPlaying = state.isRunning && !state.isPaused;
+  const showControlsWhenPaused = state.isRunning && state.isPaused;
 
-    const releaseWakeLock = async () => {
-      if (wakeLockRef.current) {
-        try {
-          await wakeLockRef.current.release();
-          wakeLockRef.current = null;
-        } catch (err) {
-          console.error(`${(err as Error).name}, ${(err as Error).message}`);
-        }
-      }
-    };
-
-    if (state.isRunning && !state.isPaused) {
-      requestWakeLock();
-    } else {
-      releaseWakeLock();
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && state.isRunning && !state.isPaused) {
-        requestWakeLock();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      releaseWakeLock();
-    };
-  }, [state.isRunning, state.isPaused]);
+  useWakeLock(isPlaying);
 
   const handleTap = useCallback(() => {
-    if (state.isRunning && !state.isPaused) {
-      switchPlayer();
-    }
-  }, [state.isRunning, state.isPaused, switchPlayer]);
-
-  const showControlsWhenPaused = state.isPaused && state.isRunning;
-  const isTappable = state.isRunning && !state.isPaused;
+    if (isPlaying) switchPlayer();
+  }, [isPlaying, switchPlayer]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -72,47 +48,49 @@ export default function App() {
     }
   }, []);
 
+  const confirmEndGame = useCallback(() => {
+    reset();
+    setEndConfirmOpen(false);
+  }, [reset]);
+
+  const editPlayer = timeEditModal.player;
+  const editTimeRemaining =
+    editPlayer === 1 ? state.player1.timeRemaining : editPlayer === 2 ? state.player2.timeRemaining : 0;
+  const editPlayerName =
+    editPlayer === 1 ? settings.player1.name : editPlayer === 2 ? settings.player2.name : '';
+
   return (
     <div className="app">
       <div
-        className={`players ${isTappable ? 'players--tappable' : ''}`}
+        className={`players ${isPlaying ? 'players--tappable' : ''}`}
         onClick={handleTap}
       >
-        <Clock
-          player={state.player1}
-          playerName={settings.player1.name}
-          isActive={state.activePlayer === 1}
-          formatTime={formatTime}
-          totalTimeTenths={settings.player1.totalTimeMinutes * 60 * 10}
-          totalDelayTenths={settings.player1.delaySeconds * 10}
-          showProgressBar={settings.player1.showProgressBar}
-          isWinner={state.winner === 1}
-          isGameOver={state.winner !== null}
-          isPaused={state.isPaused}
-          onClick={state.isPaused ? () => openTimeEditModal(1) : undefined}
-        />
-        <Clock
-          player={state.player2}
-          playerName={settings.player2.name}
-          isActive={state.activePlayer === 2}
-          formatTime={formatTime}
-          totalTimeTenths={settings.player2.totalTimeMinutes * 60 * 10}
-          totalDelayTenths={settings.player2.delaySeconds * 10}
-          showProgressBar={settings.player2.showProgressBar}
-          isWinner={state.winner === 2}
-          isGameOver={state.winner !== null}
-          isPaused={state.isPaused}
-          onClick={state.isPaused ? () => openTimeEditModal(2) : undefined}
-        />
+        {([1, 2] as const).map((n) => {
+          const clock = n === 1 ? state.player1 : state.player2;
+          const config = n === 1 ? settings.player1 : settings.player2;
+          return (
+            <Clock
+              key={n}
+              player={clock}
+              playerName={config.name}
+              isActive={state.activePlayer === n}
+              formatTime={formatTime}
+              totalTimeTenths={config.totalTimeMinutes * 60 * 10}
+              totalDelayTenths={config.delaySeconds * 10}
+              showProgressBar={config.showProgressBar}
+              isWinner={state.winner === n}
+              isGameOver={state.winner !== null}
+              isPaused={state.isPaused}
+              onClick={state.isPaused ? () => openTimeEditModal(n) : undefined}
+            />
+          );
+        })}
       </div>
 
       <div className="controls">
         {!state.isRunning ? (
           <>
-            <button
-              className="controls__btn"
-              onClick={() => setSettingsOpen(true)}
-            >
+            <button className="controls__btn" onClick={() => setSettingsOpen(true)}>
               SETTINGS
             </button>
             <button className="controls__btn controls__btn--primary" onClick={start}>
@@ -122,33 +100,22 @@ export default function App() {
         ) : (
           <>
             {showControlsWhenPaused && (
-              <button
-                className="controls__btn controls__btn--danger"
-                onClick={() => setEndConfirmOpen(true)}
-              >
-                END
-              </button>
+              <>
+                <button
+                  className="controls__btn controls__btn--danger"
+                  onClick={() => setEndConfirmOpen(true)}
+                >
+                  END
+                </button>
+                <button className="controls__btn" onClick={toggleFullscreen}>
+                  FULLSCREEN
+                </button>
+                <button className="controls__btn" onClick={showStats}>
+                  STATS
+                </button>
+              </>
             )}
-            {showControlsWhenPaused && (
-              <button
-                className="controls__btn"
-                onClick={toggleFullscreen}
-              >
-                FULLSCREEN
-              </button>
-            )}
-            {showControlsWhenPaused && (
-              <button
-                className="controls__btn"
-                onClick={showStats}
-              >
-                STATS
-              </button>
-            )}
-            <button
-              className="controls__btn"
-              onClick={toggle}
-            >
+            <button className="controls__btn" onClick={toggle}>
               {state.isPaused ? 'RESUME' : 'PAUSE'}
             </button>
           </>
@@ -160,6 +127,8 @@ export default function App() {
         onClose={() => setSettingsOpen(false)}
         settings={settings}
         onSave={updateSettings}
+        installState={installState}
+        onInstall={handleInstall}
       />
 
       <Stats
@@ -172,11 +141,11 @@ export default function App() {
 
       <TimeEditModal
         isOpen={timeEditModal.isOpen}
-        player={timeEditModal.player}
-        currentTimeTenths={timeEditModal.player === 1 ? state.player1.timeRemaining : timeEditModal.player === 2 ? state.player2.timeRemaining : 0}
+        player={editPlayer}
+        currentTimeTenths={editTimeRemaining}
         onClose={closeTimeEditModal}
         onSave={updatePlayerTime}
-        playerName={timeEditModal.player === 1 ? settings.player1.name : timeEditModal.player === 2 ? settings.player2.name : ''}
+        playerName={editPlayerName}
       />
 
       <ConfirmModal
@@ -185,10 +154,7 @@ export default function App() {
         message="End the current game? Both clocks and all stats will be reset."
         confirmLabel="End Game"
         danger
-        onConfirm={() => {
-          reset();
-          setEndConfirmOpen(false);
-        }}
+        onConfirm={confirmEndGame}
         onCancel={() => setEndConfirmOpen(false)}
       />
     </div>
